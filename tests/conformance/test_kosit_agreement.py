@@ -42,11 +42,19 @@ def kosit_reports(tmp_path_factory) -> Path:
     out = tmp_path_factory.mktemp("kosit-out")
     scen = _scenarios()
     files = sorted(CORPUS.glob("*.xml"))
-    subprocess.run(
+    proc = subprocess.run(
         ["java", "-jar", str(JAR), "-s", str(scen), "-r", str(scen.parent),
          "-o", str(out), *map(str, files)],
         check=False, capture_output=True, timeout=1800,
     )
+    # The jar may legitimately exit non-zero when invoices are invalid, so
+    # gate on "no reports produced" rather than on the return code alone.
+    reports = list(out.glob("*-report.xml"))
+    if not reports:
+        pytest.fail(
+            f"KoSIT oracle produced no reports (exit {proc.returncode}). "
+            f"stderr tail:\n{proc.stderr.decode(errors='replace')[-2000:]}"
+        )
     return out
 
 
@@ -76,10 +84,10 @@ def _our_fatal_ids(xml_path: Path) -> set[str]:
 
 @pytest.mark.parametrize("xml_path", sorted(CORPUS.glob("*.xml")), ids=lambda p: p.name)
 def test_fatal_rule_agreement(xml_path: Path, kosit_reports: Path):
-    candidates = list(kosit_reports.glob(f"{xml_path.stem}*report*.xml"))
-    if not candidates:
+    report_path = kosit_reports / f"{xml_path.stem}-report.xml"
+    if not report_path.is_file():
         pytest.skip(f"oracle produced no report for {xml_path.name}")
-    ours, theirs = _our_fatal_ids(xml_path), _oracle_fatal_ids(candidates[0])
+    ours, theirs = _our_fatal_ids(xml_path), _oracle_fatal_ids(report_path)
     assert ours == theirs, (
         f"divergence on {xml_path.name}: only-ours={ours - theirs} only-oracle={theirs - ours}"
     )
