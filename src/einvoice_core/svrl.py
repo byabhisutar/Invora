@@ -40,7 +40,14 @@ def parse_svrl(svrl_xml: str, source_root: etree._Element | None = None) -> list
         line = None
         if location and source_root is not None:
             line = _resolve_line(source_root, location)
-        severity = Severity.WARNING if el.get("flag") == "warning" else Severity.FATAL
+        # ISO Schematron defines three flag levels: "fatal", "warning", "information".
+        # Our Severity model is deliberately two-level (FATAL/WARNING only), so
+        # "information" is grouped under WARNING: it's non-blocking, matching the
+        # official KoSIT validator's treatment (report level="information" is not
+        # counted toward its ACCEPTABLE/REJECTED decision). Anything else — including
+        # "fatal", an absent flag, or an unrecognized value — stays FATAL (fail-closed).
+        flag = el.get("flag")
+        severity = Severity.WARNING if flag in ("warning", "information") else Severity.FATAL
         findings.append(
             Finding(
                 rule_id=el.get("id", "UNKNOWN-RULE"),

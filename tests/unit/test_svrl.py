@@ -37,3 +37,35 @@ def test_line_resolution_for_q_notation():
 def test_empty_report_means_no_findings():
     empty = '<svrl:schematron-output xmlns:svrl="http://purl.oclc.org/dsdl/svrl"/>'
     assert parse_svrl(empty) == []
+
+
+INFORMATION_SVRL = """<svrl:schematron-output xmlns:svrl="http://purl.oclc.org/dsdl/svrl">
+  <svrl:failed-assert id="BR-DE-TMP-32" flag="information"
+      location="/Q{urn:oasis:names:specification:ubl:schema:xsd:Invoice-2}Invoice[1]">
+    <svrl:text>Some informational text.</svrl:text>
+  </svrl:failed-assert>
+</svrl:schematron-output>"""
+
+
+def test_information_flag_is_non_blocking_warning():
+    # ISO Schematron's "information" flag is non-blocking, matching the KoSIT oracle's
+    # treatment of level="information" messages. Our two-level model groups it under
+    # WARNING rather than FATAL.
+    findings = parse_svrl(INFORMATION_SVRL)
+    assert len(findings) == 1
+    assert findings[0].severity is Severity.WARNING
+
+
+MISSING_FLAG_SVRL = """<svrl:schematron-output xmlns:svrl="http://purl.oclc.org/dsdl/svrl">
+  <svrl:failed-assert id="BR-02"
+      location="/Q{urn:oasis:names:specification:ubl:schema:xsd:Invoice-2}Invoice[1]">
+    <svrl:text>An Invoice shall have an Invoice number (BT-1).</svrl:text>
+  </svrl:failed-assert>
+</svrl:schematron-output>"""
+
+
+def test_absent_flag_defaults_to_fatal():
+    # Fail-closed: an absent/unrecognized flag must never be treated as non-blocking.
+    findings = parse_svrl(MISSING_FLAG_SVRL)
+    assert len(findings) == 1
+    assert findings[0].severity is Severity.FATAL
