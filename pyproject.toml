@@ -1,0 +1,30 @@
+[project]
+name = "einvoice-validator"
+version = "0.1.0"
+description = "XRechnung/ZUGFeRD validator - official EN 16931 + KoSIT rules with plain-language explanations"
+requires-python = ">=3.13"
+dependencies = [
+    "saxonche==13.0.0",
+    "lxml>=5.0",
+    "pikepdf>=9.0",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "jinja2>=3.1",
+    "python-multipart>=0.0.9",
+    "pyyaml>=6.0",
+]
+
+[dependency-groups]
+dev = ["pytest>=8.0", "httpx>=0.27"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/einvoice_core", "src/web"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["conformance: slow CI-only cross-check against the official KoSIT Java validator"]
+addopts = "-m 'not conformance'"
