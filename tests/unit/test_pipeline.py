@@ -135,3 +135,15 @@ def test_engine_failure_is_error_not_exception(corpus_ubl_invoice_path, monkeypa
     assert result.findings[0].rule_id == "ENGINE-ERROR"
     assert result.findings[0].explanation is not None
     assert "SECRET-CONTENT" not in result.findings[0].message   # no exception text leaks to users
+
+
+def test_svrl_parse_failure_is_error_not_exception(corpus_ubl_invoice_path, monkeypatch):
+    import einvoice_core.pipeline as pipeline
+
+    def boom(svrl, source_root=None):
+        raise pipeline.XMLParseError("SVRL too large")
+
+    monkeypatch.setattr(pipeline, "parse_svrl", boom)
+    result = validate(corpus_ubl_invoice_path.read_bytes())
+    assert result.verdict is Verdict.ERROR
+    assert result.findings[0].rule_id == "ENGINE-ERROR"

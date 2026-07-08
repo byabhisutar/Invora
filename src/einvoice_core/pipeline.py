@@ -100,12 +100,12 @@ def validate(data: bytes, *, lang: str = "en", xrechnung: bool | None = None,
     for xslt_path in xslt_paths:
         try:
             svrl = _run_schematron(canonical, xslt_path)
+            all_findings.extend(parse_svrl(svrl, source_root=root))
         except FuturesTimeout:
             return _error("TIMEOUT", f"Rule check exceeded {TRANSFORM_TIMEOUT_S:.0f}s.", lang, meta)
         except Exception:
             logger.exception("Schematron engine failure running %s", xslt_path.name)
             return _error("ENGINE-ERROR", "The rule engine could not process this file.", lang, meta)
-        all_findings.extend(parse_svrl(svrl, source_root=root))
 
     all_findings = attach_explanations(all_findings, lang)
     verdict = Verdict.INVALID if any(f.severity is Severity.FATAL for f in all_findings) else Verdict.VALID
