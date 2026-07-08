@@ -25,3 +25,14 @@ def test_xxe_rejected():
 def test_not_xml_at_all():
     with pytest.raises(XMLParseError):
         safe_parse(b"hello world")
+
+def test_utf16_doctype_rejected():
+    payload = ('<?xml version="1.0" encoding="UTF-16"?>'
+               '<!DOCTYPE a [<!ENTITY xxe SYSTEM "file:///etc/passwd">]>'
+               "<a>&xxe;</a>").encode("utf-16")
+    with pytest.raises(XMLParseError, match="DTD"):
+        safe_parse(payload)
+
+def test_doctype_text_in_comment_is_not_rejected():
+    root = safe_parse(b"<a><!-- example: <!DOCTYPE html> --><b>x</b></a>")
+    assert root.find("b").text == "x"
