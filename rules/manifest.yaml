@@ -1,0 +1,12 @@
+ubl-invoice:
+  xsd: vendor/kosit-config/resources/ubl/2.1/xsd/maindoc/UBL-Invoice-2.1.xsd
+  en16931: vendor/kosit-config/resources/ubl/2.1/xsl/EN16931-UBL-validation.xsl
+  xrechnung: vendor/kosit-config/resources/xrechnung/3.0.2/xsl/XRechnung-UBL-validation.xsl
+ubl-creditnote:
+  xsd: vendor/kosit-config/resources/ubl/2.1/xsd/maindoc/UBL-CreditNote-2.1.xsd
+  en16931: vendor/kosit-config/resources/ubl/2.1/xsl/EN16931-UBL-validation.xsl
+  xrechnung: vendor/kosit-config/resources/xrechnung/3.0.2/xsl/XRechnung-UBL-validation.xsl
+cii:
+  xsd: vendor/kosit-config/resources/cii/16b/xsd/CrossIndustryInvoice_100pD16B.xsd
+  en16931: vendor/kosit-config/resources/cii/16b/xsl/EN16931-CII-validation.xsl
+  xrechnung: vendor/kosit-config/resources/xrechnung/3.0.2/xsl/XRechnung-CII-validation.xsl
