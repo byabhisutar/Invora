@@ -1,0 +1,130 @@
+# Plain-language explanations for EN 16931 (CEN) + XRechnung (KoSIT) business rules.
+# Each claim is verified against the official assertion text in the vendored KoSIT
+# XSLTs under rules/vendor/kosit-config/. Voice: title = what's wrong in the
+# user's words; detail = what the rule checks and why; fix = the concrete action
+# naming the actual XML element (UBL, and CII where applicable).
+
+# --- Content presence (EN 16931 core) ---
+BR-02:
+  en:
+    title: "Invoice number is missing"
+    detail: "Every invoice must carry an invoice number (field BT-1). It identifies the invoice uniquely in your sequence and is legally required."
+    fix: "UBL: add <cbc:ID>2026-0042</cbc:ID> directly under the root element. CII: add ram:ID under rsm:ExchangedDocument."
+  de:
+    title: "Die Rechnungsnummer fehlt"
+    detail: "Jede Rechnung muss eine Rechnungsnummer tragen (Feld BT-1). Sie identifiziert die Rechnung eindeutig in Ihrem Nummernkreis und ist gesetzlich vorgeschrieben."
+    fix: "UBL: <cbc:ID>2026-0042</cbc:ID> direkt unter dem Wurzelelement ergänzen. CII: ram:ID unter rsm:ExchangedDocument ergänzen."
+BR-16:
+  en:
+    title: "The invoice has no line items"
+    detail: "Every invoice must contain at least one invoice line (BG-25) — the line that describes what was actually sold. An invoice made up of totals with no lines is not a valid EN 16931 invoice."
+    fix: "Add at least one line. UBL: a <cac:InvoiceLine> (or <cac:CreditNoteLine> for a credit note) under the root, each with an ID, quantity and net amount. CII: a <ram:IncludedSupplyChainTradeLineItem> under rsm:SupplyChainTradeTransaction."
+  de:
+    title: "Die Rechnung enthält keine Positionen"
+    detail: "Jede Rechnung muss mindestens eine Rechnungsposition (BG-25) enthalten — die Zeile, die das tatsächlich Verkaufte beschreibt. Eine Rechnung aus reinen Summen ohne Positionen ist keine gültige EN-16931-Rechnung."
+    fix: "Mindestens eine Position ergänzen. UBL: ein <cac:InvoiceLine> (bzw. <cac:CreditNoteLine> bei einer Gutschrift) unter dem Wurzelelement, jeweils mit ID, Menge und Nettobetrag. CII: ein <ram:IncludedSupplyChainTradeLineItem> unter rsm:SupplyChainTradeTransaction."
+
+# --- Totals must reconcile (EN 16931 calculation rules) ---
+BR-CO-10:
+  en:
+    title: "Line totals don't add up"
+    detail: "The 'sum of invoice line net amounts' (BT-106) must exactly equal the sum of every line's net amount (BT-131). Even a 1-cent rounding difference fails this rule."
+    fix: "Recompute BT-106 as the exact sum of all line net amounts. Round each line first, then sum — do not sum unrounded values and round the total."
+  de:
+    title: "Die Positionssummen stimmen nicht"
+    detail: "Die 'Summe der Nettobeträge aller Positionen' (BT-106) muss exakt der Summe der Nettobeträge jeder Position (BT-131) entsprechen. Schon 1 Cent Rundungsdifferenz verletzt die Regel."
+    fix: "BT-106 als exakte Summe aller Positions-Nettobeträge neu berechnen. Erst jede Position runden, dann summieren — nicht ungerundete Werte summieren und das Ergebnis runden."
+BR-CO-13:
+  en:
+    title: "The net total doesn't match lines, allowances and charges"
+    detail: "The invoice total without VAT (BT-109) must equal the sum of the line net amounts (BT-131), minus document-level allowances (BT-107), plus document-level charges (BT-108). This is the amount VAT is then calculated on, so it must tie back to the lines."
+    fix: "Recompute BT-109 = (sum of line net amounts) − (document-level allowances) + (document-level charges). UBL: cac:LegalMonetaryTotal/cbc:TaxExclusiveAmount. CII: ram:SpecifiedTradeSettlementHeaderMonetarySummation/ram:TaxBasisTotalAmount."
+  de:
+    title: "Der Nettogesamtbetrag passt nicht zu Positionen, Nachlässen und Zuschlägen"
+    detail: "Der Rechnungsbetrag ohne Umsatzsteuer (BT-109) muss der Summe der Positions-Nettobeträge (BT-131) entsprechen, abzüglich der Nachlässe auf Dokumentebene (BT-107) und zuzüglich der Zuschläge auf Dokumentebene (BT-108). Auf diesen Betrag wird anschließend die Umsatzsteuer berechnet, daher muss er zu den Positionen passen."
+    fix: "BT-109 neu berechnen = (Summe der Positions-Nettobeträge) − (Nachlässe auf Dokumentebene) + (Zuschläge auf Dokumentebene). UBL: cac:LegalMonetaryTotal/cbc:TaxExclusiveAmount. CII: ram:SpecifiedTradeSettlementHeaderMonetarySummation/ram:TaxBasisTotalAmount."
+BR-CO-14:
+  en:
+    title: "The total VAT amount doesn't add up"
+    detail: "The invoice total VAT amount (BT-110) must equal the sum of the VAT amounts of every category in the VAT breakdown (BT-117) — one per tax rate. A mismatch usually means a category was rounded separately or left out."
+    fix: "Set BT-110 to the exact sum of the category VAT amounts. UBL: cac:TaxTotal/cbc:TaxAmount must equal Σ cac:TaxTotal/cac:TaxSubtotal/cbc:TaxAmount. CII: ram:SpecifiedTradeSettlementHeaderMonetarySummation/ram:TaxTotalAmount must equal Σ ram:ApplicableTradeTax/ram:CalculatedAmount."
+  de:
+    title: "Der Umsatzsteuer-Gesamtbetrag stimmt nicht"
+    detail: "Der Umsatzsteuer-Gesamtbetrag der Rechnung (BT-110) muss der Summe der Steuerbeträge aller Kategorien in der Umsatzsteuer-Aufschlüsselung (BT-117) entsprechen — eine je Steuersatz. Eine Abweichung entsteht meist, wenn eine Kategorie separat gerundet oder ausgelassen wurde."
+    fix: "BT-110 auf die exakte Summe der Kategorie-Steuerbeträge setzen. UBL: cac:TaxTotal/cbc:TaxAmount muss Σ cac:TaxTotal/cac:TaxSubtotal/cbc:TaxAmount entsprechen. CII: ram:SpecifiedTradeSettlementHeaderMonetarySummation/ram:TaxTotalAmount muss Σ ram:ApplicableTradeTax/ram:CalculatedAmount entsprechen."
+BR-CO-15:
+  en:
+    title: "The gross total doesn't equal net plus VAT"
+    detail: "The invoice total with VAT (BT-112) must equal the total without VAT (BT-109) plus the total VAT amount (BT-110). This is the headline amount the buyer pays, so it has to reconcile exactly."
+    fix: "Set BT-112 = BT-109 + BT-110. UBL: cac:LegalMonetaryTotal/cbc:TaxInclusiveAmount = cbc:TaxExclusiveAmount + cac:TaxTotal/cbc:TaxAmount. CII: ram:SpecifiedTradeSettlementHeaderMonetarySummation/ram:GrandTotalAmount."
+  de:
+    title: "Der Bruttobetrag entspricht nicht Netto plus Umsatzsteuer"
+    detail: "Der Rechnungsbetrag mit Umsatzsteuer (BT-112) muss dem Betrag ohne Umsatzsteuer (BT-109) zuzüglich des Umsatzsteuer-Gesamtbetrags (BT-110) entsprechen. Das ist der Betrag, den der Käufer zahlt — er muss exakt aufgehen."
+    fix: "BT-112 = BT-109 + BT-110 setzen. UBL: cac:LegalMonetaryTotal/cbc:TaxInclusiveAmount = cbc:TaxExclusiveAmount + cac:TaxTotal/cbc:TaxAmount. CII: ram:SpecifiedTradeSettlementHeaderMonetarySummation/ram:GrandTotalAmount."
+BR-CO-25:
+  en:
+    title: "No payment due date or payment terms given"
+    detail: "When there is a positive amount due for payment (BT-115), the invoice must state either a payment due date (BT-9) or payment terms (BT-20). Otherwise the buyer has no way of knowing when to pay."
+    fix: "Add one of the two. UBL: a due date in cbc:DueDate, or payment terms text in cac:PaymentTerms/cbc:Note. CII: ram:SpecifiedTradePaymentTerms/ram:DueDateDateTime, or ram:SpecifiedTradePaymentTerms/ram:Description."
+  de:
+    title: "Kein Fälligkeitsdatum und keine Zahlungsbedingungen angegeben"
+    detail: "Wenn ein positiver Zahlbetrag offen ist (BT-115), muss die Rechnung entweder ein Fälligkeitsdatum (BT-9) oder Zahlungsbedingungen (BT-20) enthalten. Andernfalls weiß der Käufer nicht, bis wann zu zahlen ist."
+    fix: "Eines von beiden ergänzen. UBL: ein Fälligkeitsdatum in cbc:DueDate oder Zahlungsbedingungen als Text in cac:PaymentTerms/cbc:Note. CII: ram:SpecifiedTradePaymentTerms/ram:DueDateDateTime oder ram:SpecifiedTradePaymentTerms/ram:Description."
+
+# --- VAT breakdown consistency (EN 16931, standard-rated category) ---
+BR-S-08:
+  en:
+    title: "Standard-rated VAT base doesn't match its lines"
+    detail: "For each standard rate (VAT category 'S'), the taxable base shown in the VAT breakdown (BT-116) must equal the net amounts of all lines at that rate, plus document-level charges, minus document-level allowances at the same rate. Here the breakdown's base does not match the lines it summarises."
+    fix: "For each standard rate, recompute the VAT breakdown's taxable amount from the matching lines and the document-level allowances/charges at that rate. UBL: cbc:TaxableAmount in the cac:TaxTotal/cac:TaxSubtotal whose cac:TaxCategory/cbc:ID is 'S'. CII: ram:ApplicableTradeTax/ram:BasisAmount for that rate."
+  de:
+    title: "Die Bemessungsgrundlage zum Regelsteuersatz passt nicht zu den Positionen"
+    detail: "Für jeden Regelsteuersatz (Umsatzsteuer-Kategorie 'S') muss die in der Umsatzsteuer-Aufschlüsselung ausgewiesene Bemessungsgrundlage (BT-116) der Summe der Netto-Positionsbeträge zu diesem Satz entsprechen, zuzüglich der Zuschläge und abzüglich der Nachlässe auf Dokumentebene zum selben Satz. Hier weicht die Bemessungsgrundlage von den zusammengefassten Positionen ab."
+    fix: "Für jeden Regelsteuersatz die Bemessungsgrundlage aus den passenden Positionen sowie den Nachlässen/Zuschlägen auf Dokumentebene zu diesem Satz neu berechnen. UBL: cbc:TaxableAmount in dem cac:TaxTotal/cac:TaxSubtotal, dessen cac:TaxCategory/cbc:ID = 'S' ist. CII: ram:ApplicableTradeTax/ram:BasisAmount für diesen Satz."
+
+# --- German national rules (XRechnung / KoSIT) ---
+BR-DE-1:
+  en:
+    title: "Payment instructions are missing"
+    detail: "XRechnung requires payment instructions (group BG-16) — the details of how the invoice is to be paid, such as the payment means code and, for a transfer, the account. Without this group the invoice is rejected."
+    fix: "Add the payment means group. UBL: a <cac:PaymentMeans> element with at least the payment means code (cbc:PaymentMeansCode). CII: <ram:SpecifiedTradeSettlementPaymentMeans> under ram:ApplicableHeaderTradeSettlement."
+  de:
+    title: "Die Zahlungsangaben fehlen"
+    detail: "XRechnung verlangt Angaben zur Zahlung (Gruppe BG-16) — wie die Rechnung zu bezahlen ist, etwa den Zahlungsart-Code und bei einer Überweisung das Konto. Ohne diese Gruppe wird die Rechnung abgewiesen."
+    fix: "Die Gruppe zur Zahlungsart ergänzen. UBL: ein <cac:PaymentMeans>-Element mit mindestens dem Zahlungsart-Code (cbc:PaymentMeansCode). CII: <ram:SpecifiedTradeSettlementPaymentMeans> unter ram:ApplicableHeaderTradeSettlement."
+BR-DE-5:
+  en:
+    title: "The seller's contact name is missing"
+    detail: "XRechnung requires the Seller contact point (BT-41) — a contact name or department for the seller, part of the seller contact group (BG-6). It gives the buyer a named point of contact for questions about the invoice."
+    fix: "Add the contact name. UBL: cbc:Name inside cac:AccountingSupplierParty/cac:Party/cac:Contact. CII: ram:PersonName (or ram:DepartmentName) inside ram:SellerTradeParty/ram:DefinedTradeContact."
+  de:
+    title: "Der Ansprechpartner des Verkäufers fehlt"
+    detail: "XRechnung verlangt die Kontaktstelle des Verkäufers (BT-41) — einen Namen oder eine Abteilung als Ansprechpartner, Teil der Kontaktgruppe des Verkäufers (BG-6). Sie gibt dem Käufer einen benannten Ansprechpartner für Rückfragen zur Rechnung."
+    fix: "Den Namen des Ansprechpartners ergänzen. UBL: cbc:Name in cac:AccountingSupplierParty/cac:Party/cac:Contact. CII: ram:PersonName (oder ram:DepartmentName) in ram:SellerTradeParty/ram:DefinedTradeContact."
+BR-DE-6:
+  en:
+    title: "The seller's telephone number is missing"
+    detail: "XRechnung requires the Seller contact telephone number (BT-42), part of the seller contact group (BG-6). The buyer must be able to reach the seller by phone about the invoice."
+    fix: "Add the telephone number. UBL: cbc:Telephone inside cac:AccountingSupplierParty/cac:Party/cac:Contact. CII: ram:TelephoneUniversalCommunication/ram:CompleteNumber inside ram:SellerTradeParty/ram:DefinedTradeContact."
+  de:
+    title: "Die Telefonnummer des Verkäufers fehlt"
+    detail: "XRechnung verlangt die Telefonnummer des Ansprechpartners beim Verkäufer (BT-42), Teil der Kontaktgruppe des Verkäufers (BG-6). Der Käufer muss den Verkäufer bei Rückfragen zur Rechnung telefonisch erreichen können."
+    fix: "Die Telefonnummer ergänzen. UBL: cbc:Telephone in cac:AccountingSupplierParty/cac:Party/cac:Contact. CII: ram:TelephoneUniversalCommunication/ram:CompleteNumber in ram:SellerTradeParty/ram:DefinedTradeContact."
+BR-DE-15:
+  en:
+    title: "Buyer reference (Leitweg-ID) is missing"
+    detail: "XRechnung requires the Buyer reference field (BT-10). For invoices to German public-sector buyers this carries the Leitweg-ID that routes your invoice to the right authority; B2B buyers may require their own reference here."
+    fix: "UBL: add <cbc:BuyerReference>991-33333TEST-33</cbc:BuyerReference>. CII: add ram:BuyerReference under the ApplicableHeaderTradeAgreement. Ask your buyer for the correct value."
+  de:
+    title: "Die Käuferreferenz (Leitweg-ID) fehlt"
+    detail: "XRechnung verlangt das Feld Käuferreferenz (BT-10). Bei Rechnungen an öffentliche Auftraggeber enthält es die Leitweg-ID, die Ihre Rechnung zur richtigen Stelle leitet; B2B-Käufer können hier eine eigene Referenz verlangen."
+    fix: "UBL: <cbc:BuyerReference>991-33333TEST-33</cbc:BuyerReference> ergänzen. CII: ram:BuyerReference im ApplicableHeaderTradeAgreement ergänzen. Fragen Sie Ihren Käufer nach dem korrekten Wert."
+BR-DE-23:
+  en:
+    title: "Credit-transfer payment needs an IBAN"
+    detail: "When the payment means is SEPA credit transfer, XRechnung requires the payment account information (IBAN) so the buyer can actually pay."
+    fix: "Add the payee account: UBL cac:PaymentMeans/cac:PayeeFinancialAccount/cbc:ID with the IBAN. Check the payment means code matches how you expect to be paid."
+  de:
+    title: "Bei Überweisung muss eine IBAN angegeben sein"
+    detail: "Ist als Zahlungsart Überweisung (SEPA) angegeben, verlangt XRechnung die Kontoverbindung (IBAN), damit der Käufer tatsächlich zahlen kann."
+    fix: "Empfängerkonto ergänzen: UBL cac:PaymentMeans/cac:PayeeFinancialAccount/cbc:ID mit der IBAN. Prüfen Sie, ob der Zahlungsart-Code zur gewünschten Zahlweise passt."

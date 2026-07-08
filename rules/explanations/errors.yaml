@@ -1,0 +1,81 @@
+XSD:
+  en:
+    title: "The XML structure is invalid"
+    detail: "Before any business rules run, the file must match the official XML schema (XSD). This error means an element is missing, misplaced, or unknown — the message shows the schema's exact complaint and line number."
+    fix: "Fix the element named in the message. Compare your XML against a known-good example. Structural errors must be fixed first: business-rule results are meaningless until the schema passes."
+  de:
+    title: "Die XML-Struktur ist ungültig"
+    detail: "Bevor Geschäftsregeln geprüft werden, muss die Datei dem offiziellen XML-Schema (XSD) entsprechen. Dieser Fehler bedeutet: ein Element fehlt, steht an der falschen Stelle oder ist unbekannt — die Meldung nennt die genaue Schema-Beanstandung und Zeilennummer."
+    fix: "Korrigieren Sie das in der Meldung genannte Element. Vergleichen Sie Ihr XML mit einem gültigen Beispiel. Strukturfehler müssen zuerst behoben werden — Geschäftsregel-Ergebnisse sind erst nach bestandener Schemaprüfung aussagekräftig."
+PARSE:
+  en:
+    title: "The file is not well-formed XML"
+    detail: "The file could not be read as XML at all — for example an unclosed tag, invalid characters, or a truncated file."
+    fix: "Open the file in an XML-aware editor and fix the syntax error at the reported line/column. If the file was exported by software, the export itself is likely broken."
+  de:
+    title: "Die Datei ist kein wohlgeformtes XML"
+    detail: "Die Datei konnte gar nicht als XML gelesen werden — z. B. wegen eines nicht geschlossenen Tags, ungültiger Zeichen oder einer abgeschnittenen Datei."
+    fix: "Öffnen Sie die Datei in einem XML-Editor und beheben Sie den Syntaxfehler an der angegebenen Zeile/Spalte. Wurde die Datei von einer Software exportiert, ist vermutlich der Export selbst fehlerhaft."
+PDF-NO-XML:
+  en:
+    title: "This PDF contains no embedded e-invoice XML"
+    detail: "A ZUGFeRD/Factur-X invoice is a PDF with a machine-readable XML file embedded inside. This PDF has no such attachment — it is a plain PDF, which does not satisfy the German B2B e-invoicing mandate."
+    fix: "Generate the invoice with software that produces real ZUGFeRD/Factur-X (PDF/A-3 with embedded XML), or send an XRechnung XML file instead. Simply printing or scanning to PDF is not enough."
+  de:
+    title: "Dieses PDF enthält kein eingebettetes E-Rechnungs-XML"
+    detail: "Eine ZUGFeRD-/Factur-X-Rechnung ist ein PDF mit einer eingebetteten, maschinenlesbaren XML-Datei. Dieses PDF enthält keinen solchen Anhang — es ist ein einfaches PDF und erfüllt die deutsche B2B-E-Rechnungspflicht nicht."
+    fix: "Erzeugen Sie die Rechnung mit Software, die echtes ZUGFeRD/Factur-X erzeugt (PDF/A-3 mit eingebettetem XML), oder versenden Sie stattdessen eine XRechnung-XML-Datei. Ein einfacher PDF-Ausdruck oder Scan genügt nicht."
+PDF-ENCRYPTED:
+  en:
+    title: "The PDF is password-protected"
+    detail: "Encrypted PDFs cannot be read, so the embedded invoice XML (if any) cannot be checked."
+    fix: "Remove the password protection and upload the file again."
+  de:
+    title: "Das PDF ist passwortgeschützt"
+    detail: "Verschlüsselte PDFs können nicht gelesen werden, daher kann das eingebettete Rechnungs-XML (falls vorhanden) nicht geprüft werden."
+    fix: "Entfernen Sie den Passwortschutz und laden Sie die Datei erneut hoch."
+PDF-CORRUPT:
+  en:
+    title: "The PDF file is damaged"
+    detail: "The file identifies itself as a PDF but could not be opened — it is corrupted or incomplete."
+    fix: "Re-export or re-download the file and try again."
+  de:
+    title: "Die PDF-Datei ist beschädigt"
+    detail: "Die Datei gibt sich als PDF aus, konnte aber nicht geöffnet werden — sie ist beschädigt oder unvollständig."
+    fix: "Exportieren oder laden Sie die Datei erneut und versuchen Sie es noch einmal."
+SIZE-LIMIT:
+  en:
+    title: "The file is too large"
+    detail: "Uploads are limited to 10 MB. Legitimate e-invoices are far smaller; this limit protects the free service."
+    fix: "Check you uploaded the right file. If your invoice PDF exceeds 10 MB due to scans/attachments, validate the extracted XML directly."
+  de:
+    title: "Die Datei ist zu groß"
+    detail: "Uploads sind auf 10 MB begrenzt. Echte E-Rechnungen sind deutlich kleiner; das Limit schützt den kostenlosen Dienst."
+    fix: "Prüfen Sie, ob Sie die richtige Datei hochgeladen haben. Falls Ihr Rechnungs-PDF wegen Scans/Anlagen über 10 MB liegt, validieren Sie direkt das extrahierte XML."
+UNKNOWN-FORMAT:
+  en:
+    title: "This doesn't look like an e-invoice"
+    detail: "The input is neither XML nor PDF, or the XML root element is not an EN 16931 invoice type (UBL Invoice, UBL CreditNote, or UN/CEFACT CrossIndustryInvoice)."
+    fix: "Upload the invoice XML itself (XRechnung) or the ZUGFeRD/Factur-X PDF. Word documents, images, and plain-text files cannot be validated."
+  de:
+    title: "Das sieht nicht nach einer E-Rechnung aus"
+    detail: "Die Eingabe ist weder XML noch PDF, oder das XML-Wurzelelement ist kein EN-16931-Rechnungstyp (UBL Invoice, UBL CreditNote oder UN/CEFACT CrossIndustryInvoice)."
+    fix: "Laden Sie die Rechnungs-XML selbst (XRechnung) oder das ZUGFeRD-/Factur-X-PDF hoch. Word-Dokumente, Bilder und Textdateien können nicht validiert werden."
+PROFILE-NOT-EN16931:
+  en:
+    title: "This ZUGFeRD profile is not a full e-invoice"
+    detail: "The embedded XML declares the MINIMUM or BASIC WL profile. These carry only summary data, are not EN 16931-compliant, and will not count as valid e-invoices under the German B2B mandate (from 2027/2028)."
+    fix: "Configure your invoicing software to emit at least the EN 16931 (COMFORT) profile — or BASIC if line items suffice. MINIMUM/BASIC WL are transitional formats only."
+  de:
+    title: "Dieses ZUGFeRD-Profil ist keine vollwertige E-Rechnung"
+    detail: "Das eingebettete XML deklariert das Profil MINIMUM oder BASIC WL. Diese enthalten nur Summendaten, sind nicht EN-16931-konform und gelten unter der deutschen B2B-Pflicht (ab 2027/2028) nicht als gültige E-Rechnung."
+    fix: "Stellen Sie Ihre Rechnungssoftware auf mindestens das Profil EN 16931 (COMFORT) um — oder BASIC, falls Positionsdaten genügen. MINIMUM/BASIC WL sind reine Übergangsformate."
+TIMEOUT:
+  en:
+    title: "Validation took too long"
+    detail: "Rule checking exceeded the time limit. This usually means an unusually huge or pathological file."
+    fix: "Try again with the actual invoice file. If a legitimate invoice consistently times out, contact us."
+  de:
+    title: "Die Prüfung hat zu lange gedauert"
+    detail: "Die Regelprüfung hat das Zeitlimit überschritten. Ursache ist meist eine ungewöhnlich große oder fehlerhafte Datei."
+    fix: "Versuchen Sie es mit der eigentlichen Rechnungsdatei erneut. Falls eine echte Rechnung wiederholt scheitert, kontaktieren Sie uns."
