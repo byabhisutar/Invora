@@ -1,3 +1,4 @@
+import logging
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FuturesTimeout
 from pathlib import Path
@@ -13,6 +14,8 @@ from einvoice_core.schematron import get_runner
 from einvoice_core.svrl import parse_svrl
 from einvoice_core.xmlparse import XMLParseError, safe_parse
 from einvoice_core.xsd import validate_xsd
+
+logger = logging.getLogger(__name__)
 
 DEFAULT_MAX_BYTES = 10 * 1024 * 1024
 TRANSFORM_TIMEOUT_S = 20.0
@@ -99,6 +102,9 @@ def validate(data: bytes, *, lang: str = "en", xrechnung: bool | None = None,
             svrl = _run_schematron(canonical, xslt_path)
         except FuturesTimeout:
             return _error("TIMEOUT", f"Rule check exceeded {TRANSFORM_TIMEOUT_S:.0f}s.", lang, meta)
+        except Exception:
+            logger.exception("Schematron engine failure running %s", xslt_path.name)
+            return _error("ENGINE-ERROR", "The rule engine could not process this file.", lang, meta)
         all_findings.extend(parse_svrl(svrl, source_root=root))
 
     all_findings = attach_explanations(all_findings, lang)

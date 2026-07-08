@@ -2,7 +2,6 @@ import io
 from copy import deepcopy
 
 import pikepdf
-import pytest
 from lxml import etree
 
 from einvoice_core.models import Severity, Syntax, Verdict
@@ -122,3 +121,17 @@ def test_non_invoice_xml_is_error():
     result = validate(b"<html><body>hi</body></html>")
     assert result.verdict is Verdict.ERROR
     assert result.findings[0].rule_id == "UNKNOWN-FORMAT"
+
+
+def test_engine_failure_is_error_not_exception(corpus_ubl_invoice_path, monkeypatch):
+    import einvoice_core.pipeline as pipeline
+
+    def boom(xml, xslt_path):
+        raise RuntimeError("saxon exploded: SECRET-CONTENT")
+
+    monkeypatch.setattr(pipeline, "_run_schematron", boom)
+    result = validate(corpus_ubl_invoice_path.read_bytes())
+    assert result.verdict is Verdict.ERROR
+    assert result.findings[0].rule_id == "ENGINE-ERROR"
+    assert result.findings[0].explanation is not None
+    assert "SECRET-CONTENT" not in result.findings[0].message   # no exception text leaks to users

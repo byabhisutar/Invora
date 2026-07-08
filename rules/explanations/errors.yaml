@@ -79,3 +79,12 @@ TIMEOUT:
     title: "Die Prüfung hat zu lange gedauert"
     detail: "Die Regelprüfung hat das Zeitlimit überschritten. Ursache ist meist eine ungewöhnlich große oder fehlerhafte Datei."
     fix: "Versuchen Sie es mit der eigentlichen Rechnungsdatei erneut. Falls eine echte Rechnung wiederholt scheitert, kontaktieren Sie uns."
+ENGINE-ERROR:
+  en:
+    title: "The validator could not process this file"
+    detail: "An internal rule-engine error occurred while checking this file, so it could not be validated. This is usually a problem on our side, not with your invoice."
+    fix: "Try again in a moment. If a legitimate invoice consistently fails, contact us."
+  de:
+    title: "Die Prüfung konnte diese Datei nicht verarbeiten"
+    detail: "Bei der Prüfung ist ein interner Fehler der Regel-Engine aufgetreten, sodass die Datei nicht validiert werden konnte. Das liegt in der Regel an unserem System und nicht an Ihrer Rechnung."
+    fix: "Versuchen Sie es in Kürze erneut. Falls eine echte Rechnung wiederholt fehlschlägt, kontaktieren Sie uns."

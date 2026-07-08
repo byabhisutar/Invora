@@ -18,7 +18,7 @@ def test_seed_rules_have_full_bilingual_content():
              "BR-CO-25", "BR-S-08", "BR-DE-1", "BR-DE-5", "BR-DE-6", "BR-DE-15",
              "BR-DE-23-a", "BR-DE-23-b", "XSD", "PARSE", "PDF-NO-XML", "PDF-ENCRYPTED",
              "PDF-CORRUPT", "SIZE-LIMIT", "UNKNOWN-FORMAT",
-             "PROFILE-NOT-EN16931", "TIMEOUT"]
+             "PROFILE-NOT-EN16931", "TIMEOUT", "ENGINE-ERROR"]
     for rule in seeds:
         for lang in ("en", "de"):
             entry = ex[rule][lang]

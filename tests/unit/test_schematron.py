@@ -1,5 +1,7 @@
 from copy import deepcopy
+from pathlib import Path
 
+import pytest
 from lxml import etree
 
 from einvoice_core.models import Severity
@@ -50,3 +52,16 @@ def test_compiled_stylesheet_is_cached(corpus_ubl_invoice_path):
     res = load_manifest()["ubl-invoice"]
     runner.run(corpus_ubl_invoice_path.read_bytes(), res.en16931)
     assert str(res.en16931) in runner._compiled
+
+
+def test_busy_runner_lock_raises_instead_of_hanging(monkeypatch):
+    import einvoice_core.schematron as schematron
+
+    runner = schematron.get_runner()
+    monkeypatch.setattr(schematron, "LOCK_TIMEOUT_S", 0.05)
+    runner._lock.acquire()
+    try:
+        with pytest.raises(RuntimeError, match="busy"):
+            runner.run(b"<x/>", Path("/nonexistent.xsl"))
+    finally:
+        runner._lock.release()
