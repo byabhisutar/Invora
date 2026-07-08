@@ -81,14 +81,16 @@ def validate(data: bytes, *, lang: str = "en", xrechnung: bool | None = None,
 
     resources = load_manifest()[syntax.value]
 
-    # XSD and Schematron findings are merged rather than short-circuited on
-    # XSD failure: Schematron (XPath/XSLT over well-formed XML) does not
-    # require schema-validity to run safely, and EN 16931 business rules
-    # (e.g. BR-02, "an Invoice shall have an Invoice number") can be the
-    # more useful, user-facing explanation for a missing-required-element
-    # defect that XSD also flags structurally. Stopping at XSD would hide
-    # those rule-level explanations from the caller.
-    all_findings: list[Finding] = list(validate_xsd(root, resources.xsd))
+    # Fail fast at XSD: schema-invalid documents are not fed to Schematron.
+    # Schematron rules assume a schema-valid document shape, so running them
+    # against structurally broken XML can produce misleading or spurious
+    # findings. When XSD fails, return only the XSD findings.
+    xsd_findings = list(validate_xsd(root, resources.xsd))
+    if xsd_findings:
+        xsd_findings = attach_explanations(xsd_findings, lang)
+        return ValidationResult(verdict=Verdict.INVALID, meta=meta, findings=tuple(xsd_findings))
+
+    all_findings: list[Finding] = []
 
     canonical = etree.tostring(root, xml_declaration=True, encoding="UTF-8")
     xslt_paths = [resources.en16931] + ([resources.xrechnung] if apply_xrechnung else [])

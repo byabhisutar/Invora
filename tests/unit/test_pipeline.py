@@ -37,13 +37,25 @@ def test_valid_corpus_ubl_is_valid(corpus_ubl_invoice_path):
 
 
 def test_broken_invoice_is_invalid_with_explained_br02(corpus_ubl_invoice_path):
-    data = _mutate_drop("ID", _CBC, corpus_ubl_invoice_path.read_bytes())
+    root = deepcopy(etree.fromstring(corpus_ubl_invoice_path.read_bytes()))
+    el = root.find(f"{{{_CBC}}}ID")
+    assert el is not None
+    el.text = ""
+    data = etree.tostring(root, xml_declaration=True, encoding="UTF-8")
+
     result = validate(data, lang="de")
     assert result.verdict is Verdict.INVALID
     br02 = [f for f in result.findings if f.rule_id == "BR-02"]
     assert br02 and br02[0].severity is Severity.FATAL
     assert br02[0].explanation is not None
     assert "Rechnungsnummer" in br02[0].explanation.title
+
+
+def test_schema_invalid_stops_at_xsd(corpus_ubl_invoice_path):
+    data = _mutate_drop("ID", _CBC, corpus_ubl_invoice_path.read_bytes())  # cbc:ID is minOccurs=1 -> XSD-invalid
+    result = validate(data)
+    assert result.verdict is Verdict.INVALID
+    assert {f.rule_id for f in result.findings} == {"XSD"}   # only XSD findings, no Schematron ran
 
 
 def test_xrechnung_layer_can_be_disabled(corpus_ubl_invoice_path):
