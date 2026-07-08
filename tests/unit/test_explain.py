@@ -16,7 +16,7 @@ def test_seed_rules_have_full_bilingual_content():
     ex = load_explanations()
     seeds = ["BR-02", "BR-16", "BR-CO-10", "BR-CO-13", "BR-CO-14", "BR-CO-15",
              "BR-CO-25", "BR-S-08", "BR-DE-1", "BR-DE-5", "BR-DE-6", "BR-DE-15",
-             "BR-DE-23", "XSD", "PARSE", "PDF-NO-XML", "PDF-ENCRYPTED",
+             "BR-DE-23-a", "BR-DE-23-b", "XSD", "PARSE", "PDF-NO-XML", "PDF-ENCRYPTED",
              "PDF-CORRUPT", "SIZE-LIMIT", "UNKNOWN-FORMAT",
              "PROFILE-NOT-EN16931", "TIMEOUT"]
     for rule in seeds:

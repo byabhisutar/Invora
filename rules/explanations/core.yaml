@@ -119,12 +119,21 @@ BR-DE-15:
     title: "Die Käuferreferenz (Leitweg-ID) fehlt"
     detail: "XRechnung verlangt das Feld Käuferreferenz (BT-10). Bei Rechnungen an öffentliche Auftraggeber enthält es die Leitweg-ID, die Ihre Rechnung zur richtigen Stelle leitet; B2B-Käufer können hier eine eigene Referenz verlangen."
     fix: "UBL: <cbc:BuyerReference>991-33333TEST-33</cbc:BuyerReference> ergänzen. CII: ram:BuyerReference im ApplicableHeaderTradeAgreement ergänzen. Fragen Sie Ihren Käufer nach dem korrekten Wert."
-BR-DE-23:
+BR-DE-23-a:
   en:
-    title: "Credit-transfer payment needs an IBAN"
-    detail: "When the payment means is SEPA credit transfer, XRechnung requires the payment account information (IBAN) so the buyer can actually pay."
-    fix: "Add the payee account: UBL cac:PaymentMeans/cac:PayeeFinancialAccount/cbc:ID with the IBAN. Check the payment means code matches how you expect to be paid."
+    title: "Credit-transfer payment is missing the payee account"
+    detail: "When the payment means is credit transfer (code 30 or 58 in BT-81), XRechnung requires the CREDIT TRANSFER group (BG-17) holding the payee's account (IBAN, BT-84) so the buyer can actually pay."
+    fix: "Add the payee account. UBL: cac:PaymentMeans/cac:PayeeFinancialAccount with the IBAN in cbc:ID. CII: ram:PayeePartyCreditorFinancialAccount with the IBAN in ram:IBANID. Check the payment means code matches how you expect to be paid."
   de:
-    title: "Bei Überweisung muss eine IBAN angegeben sein"
-    detail: "Ist als Zahlungsart Überweisung (SEPA) angegeben, verlangt XRechnung die Kontoverbindung (IBAN), damit der Käufer tatsächlich zahlen kann."
-    fix: "Empfängerkonto ergänzen: UBL cac:PaymentMeans/cac:PayeeFinancialAccount/cbc:ID mit der IBAN. Prüfen Sie, ob der Zahlungsart-Code zur gewünschten Zahlweise passt."
+    title: "Bei Überweisung fehlt die Kontoverbindung"
+    detail: "Ist als Zahlungsart eine Überweisung angegeben (Code 30 oder 58 in BT-81), verlangt XRechnung die Gruppe „CREDIT TRANSFER“ (BG-17) mit der Kontoverbindung des Zahlungsempfängers (IBAN, BT-84), damit der Käufer tatsächlich überweisen kann."
+    fix: "Die Empfänger-Kontoverbindung ergänzen. UBL: cac:PaymentMeans/cac:PayeeFinancialAccount mit der IBAN in cbc:ID. CII: ram:PayeePartyCreditorFinancialAccount mit der IBAN in ram:IBANID. Prüfen Sie, ob der Zahlungsart-Code zur gewünschten Zahlweise passt."
+BR-DE-23-b:
+  en:
+    title: "Credit transfer must not carry card or direct-debit details"
+    detail: "When the payment means is credit transfer (code 30 or 58 in BT-81), XRechnung forbids the PAYMENT CARD INFORMATION group (BG-18) and the DIRECT DEBIT group (BG-19). Those details contradict a credit-transfer payment."
+    fix: "Remove the conflicting details. UBL: delete cac:CardAccount and cac:PaymentMandate from cac:PaymentMeans. CII: delete ram:ApplicableTradeSettlementFinancialCard and any direct-debit details (ram:DirectDebitMandateID, ram:CreditorReferenceID, ram:PayerPartyDebtorFinancialAccount). Or correct the payment means code if you really pay by card or direct debit."
+  de:
+    title: "Bei Überweisung dürfen keine Karten- oder Lastschriftangaben enthalten sein"
+    detail: "Ist als Zahlungsart eine Überweisung angegeben (Code 30 oder 58 in BT-81), dürfen die Gruppen „PAYMENT CARD INFORMATION“ (BG-18, Kartenzahlung) und „DIRECT DEBIT“ (BG-19, Lastschrift) nicht übermittelt werden. Diese Angaben widersprechen der Zahlungsart Überweisung."
+    fix: "Die widersprüchlichen Angaben entfernen. UBL: cac:CardAccount und cac:PaymentMandate aus cac:PaymentMeans entfernen. CII: ram:ApplicableTradeSettlementFinancialCard sowie die Lastschriftangaben (ram:DirectDebitMandateID, ram:CreditorReferenceID, ram:PayerPartyDebtorFinancialAccount) entfernen. Oder korrigieren Sie den Zahlungsart-Code, falls tatsächlich per Karte oder Lastschrift gezahlt wird."
