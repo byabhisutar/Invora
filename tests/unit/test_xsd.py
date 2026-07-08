@@ -25,6 +25,7 @@ def test_bogus_element_fails_schema(corpus_ubl_invoice_path):
         root, "{urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2}Bogus"
     )
     bogus.text = "nope"
+    root = etree.fromstring(etree.tostring(root))
     findings = validate_xsd(root, load_manifest()["ubl-invoice"].xsd)
     assert findings, "expected schema errors"
     f = findings[0]
