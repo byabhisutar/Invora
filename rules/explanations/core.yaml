@@ -137,3 +137,358 @@ BR-DE-23-b:
     title: "Bei Überweisung dürfen keine Karten- oder Lastschriftangaben enthalten sein"
     detail: "Ist als Zahlungsart eine Überweisung angegeben (Code 30 oder 58 in BT-81), dürfen die Gruppen „PAYMENT CARD INFORMATION“ (BG-18, Kartenzahlung) und „DIRECT DEBIT“ (BG-19, Lastschrift) nicht übermittelt werden. Diese Angaben widersprechen der Zahlungsart Überweisung."
     fix: "Die widersprüchlichen Angaben entfernen. UBL: cac:CardAccount und cac:PaymentMandate aus cac:PaymentMeans entfernen. CII: ram:ApplicableTradeSettlementFinancialCard sowie die Lastschriftangaben (ram:DirectDebitMandateID, ram:CreditorReferenceID, ram:PayerPartyDebtorFinancialAccount) entfernen. Oder korrigieren Sie den Zahlungsart-Code, falls tatsächlich per Karte oder Lastschrift gezahlt wird."
+
+# --- Mandatory header fields (EN 16931 core, BR-01..BR-11) ---
+BR-01:
+  en:
+    title: "The specification identifier is missing"
+    detail: "Every invoice must declare which specification it follows (BT-24). Receiving systems use this identifier to pick the correct rule set — without it the file cannot be routed or checked as an EN 16931 invoice."
+    fix: "UBL: add <cbc:CustomizationID> near the top of the document, e.g. the XRechnung 3.0 identifier urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0. CII: ram:ID inside rsm:ExchangedDocumentContext/ram:GuidelineSpecifiedDocumentContextParameter."
+  de:
+    title: "Die Spezifikationskennung fehlt"
+    detail: "Jede Rechnung muss angeben, welcher Spezifikation sie folgt (BT-24). Empfangssysteme wählen anhand dieser Kennung das richtige Regelwerk — ohne sie kann die Datei nicht als EN-16931-Rechnung zugeordnet und geprüft werden."
+    fix: "UBL: <cbc:CustomizationID> am Dokumentanfang ergänzen, z. B. die XRechnung-3.0-Kennung urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0. CII: ram:ID in rsm:ExchangedDocumentContext/ram:GuidelineSpecifiedDocumentContextParameter."
+BR-03:
+  en:
+    title: "The invoice issue date is missing"
+    detail: "Every invoice must carry an issue date (BT-2). It anchors payment terms, VAT periods and archiving duties, and is legally required invoice content."
+    fix: "UBL: add <cbc:IssueDate>2026-07-01</cbc:IssueDate> (format YYYY-MM-DD). CII: ram:IssueDateTime/udt:DateTimeString with format=\"102\" under rsm:ExchangedDocument."
+  de:
+    title: "Das Rechnungsdatum fehlt"
+    detail: "Jede Rechnung muss ein Ausstellungsdatum tragen (BT-2). Es bestimmt Zahlungsfristen, Umsatzsteuerzeiträume und Aufbewahrungspflichten und gehört zu den gesetzlichen Pflichtangaben."
+    fix: "UBL: <cbc:IssueDate>2026-07-01</cbc:IssueDate> ergänzen (Format JJJJ-MM-TT). CII: ram:IssueDateTime/udt:DateTimeString mit format=\"102\" unter rsm:ExchangedDocument."
+BR-04:
+  en:
+    title: "The invoice type code is missing"
+    detail: "Every invoice must state its type (BT-3) as a UNTDID 1001 code — for example 380 for a commercial invoice or 381 for a credit note. Receiving systems use it to book the document correctly."
+    fix: "UBL: add <cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode> (or cbc:CreditNoteTypeCode in a credit note). CII: ram:TypeCode under rsm:ExchangedDocument."
+  de:
+    title: "Der Rechnungstyp-Code fehlt"
+    detail: "Jede Rechnung muss ihren Typ (BT-3) als Code aus UNTDID 1001 angeben — z. B. 380 für eine Handelsrechnung oder 381 für eine Gutschrift. Empfangssysteme verbuchen das Dokument anhand dieses Codes."
+    fix: "UBL: <cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode> ergänzen (bzw. cbc:CreditNoteTypeCode in einer Gutschrift). CII: ram:TypeCode unter rsm:ExchangedDocument."
+BR-05:
+  en:
+    title: "The invoice currency code is missing"
+    detail: "Every invoice must declare the currency all amounts are stated in (BT-5), as an ISO 4217 code such as EUR. Without it the amounts are not interpretable."
+    fix: "UBL: add <cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>. CII: ram:InvoiceCurrencyCode under ram:ApplicableHeaderTradeSettlement."
+  de:
+    title: "Der Währungscode der Rechnung fehlt"
+    detail: "Jede Rechnung muss die Währung angeben, in der alle Beträge ausgewiesen sind (BT-5) — als ISO-4217-Code wie EUR. Ohne diese Angabe sind die Beträge nicht interpretierbar."
+    fix: "UBL: <cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode> ergänzen. CII: ram:InvoiceCurrencyCode unter ram:ApplicableHeaderTradeSettlement."
+BR-06:
+  en:
+    title: "The seller's name is missing"
+    detail: "Every invoice must state the seller's (registered) name (BT-27). It identifies who is invoicing and is required for VAT deduction on the buyer's side."
+    fix: "UBL: cbc:RegistrationName inside cac:AccountingSupplierParty/cac:Party/cac:PartyLegalEntity. CII: ram:Name inside ram:SellerTradeParty."
+  de:
+    title: "Der Name des Verkäufers fehlt"
+    detail: "Jede Rechnung muss den (eingetragenen) Namen des Verkäufers angeben (BT-27). Er identifiziert den Rechnungssteller und ist Voraussetzung für den Vorsteuerabzug beim Käufer."
+    fix: "UBL: cbc:RegistrationName in cac:AccountingSupplierParty/cac:Party/cac:PartyLegalEntity. CII: ram:Name in ram:SellerTradeParty."
+BR-07:
+  en:
+    title: "The buyer's name is missing"
+    detail: "Every invoice must state the buyer's (registered) name (BT-44) — who the invoice is addressed to. A missing recipient makes the invoice unusable for accounting and VAT purposes."
+    fix: "UBL: cbc:RegistrationName inside cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity. CII: ram:Name inside ram:BuyerTradeParty."
+  de:
+    title: "Der Name des Käufers fehlt"
+    detail: "Jede Rechnung muss den (eingetragenen) Namen des Käufers angeben (BT-44) — also den Rechnungsempfänger. Ohne Empfänger ist die Rechnung buchhalterisch und umsatzsteuerlich nicht verwendbar."
+    fix: "UBL: cbc:RegistrationName in cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity. CII: ram:Name in ram:BuyerTradeParty."
+BR-08:
+  en:
+    title: "The seller's postal address is missing"
+    detail: "Every invoice must contain the seller's postal address group (BG-5). The full address of the invoicing party is mandatory invoice content under VAT law."
+    fix: "UBL: add cac:PostalAddress inside cac:AccountingSupplierParty/cac:Party, with at least the country code. CII: ram:PostalTradeAddress inside ram:SellerTradeParty."
+  de:
+    title: "Die Postanschrift des Verkäufers fehlt"
+    detail: "Jede Rechnung muss die Anschriftengruppe des Verkäufers (BG-5) enthalten. Die vollständige Anschrift des Rechnungsstellers gehört zu den umsatzsteuerlichen Pflichtangaben."
+    fix: "UBL: cac:PostalAddress in cac:AccountingSupplierParty/cac:Party ergänzen, mindestens mit dem Ländercode. CII: ram:PostalTradeAddress in ram:SellerTradeParty."
+BR-09:
+  en:
+    title: "The seller's country code is missing"
+    detail: "The seller's postal address (BG-5) must contain a country code (BT-40) from ISO 3166-1, e.g. DE. It determines the tax jurisdiction the invoice is issued from."
+    fix: "UBL: cac:Country/cbc:IdentificationCode inside the seller's cac:PostalAddress, e.g. <cbc:IdentificationCode>DE</cbc:IdentificationCode>. CII: ram:CountryID inside ram:SellerTradeParty/ram:PostalTradeAddress."
+  de:
+    title: "Der Ländercode des Verkäufers fehlt"
+    detail: "Die Anschrift des Verkäufers (BG-5) muss einen Ländercode (BT-40) nach ISO 3166-1 enthalten, z. B. DE. Er bestimmt, aus welchem Steuergebiet die Rechnung gestellt wird."
+    fix: "UBL: cac:Country/cbc:IdentificationCode in der cac:PostalAddress des Verkäufers, z. B. <cbc:IdentificationCode>DE</cbc:IdentificationCode>. CII: ram:CountryID in ram:SellerTradeParty/ram:PostalTradeAddress."
+BR-10:
+  en:
+    title: "The buyer's postal address is missing"
+    detail: "Every invoice must contain the buyer's postal address group (BG-8). The recipient's full address is mandatory invoice content under VAT law."
+    fix: "UBL: add cac:PostalAddress inside cac:AccountingCustomerParty/cac:Party, with at least the country code. CII: ram:PostalTradeAddress inside ram:BuyerTradeParty."
+  de:
+    title: "Die Postanschrift des Käufers fehlt"
+    detail: "Jede Rechnung muss die Anschriftengruppe des Käufers (BG-8) enthalten. Die vollständige Anschrift des Empfängers gehört zu den umsatzsteuerlichen Pflichtangaben."
+    fix: "UBL: cac:PostalAddress in cac:AccountingCustomerParty/cac:Party ergänzen, mindestens mit dem Ländercode. CII: ram:PostalTradeAddress in ram:BuyerTradeParty."
+BR-11:
+  en:
+    title: "The buyer's country code is missing"
+    detail: "The buyer's postal address (BG-8) must contain a country code (BT-55) from ISO 3166-1, e.g. DE. It determines where the supply is received for VAT purposes."
+    fix: "UBL: cac:Country/cbc:IdentificationCode inside the buyer's cac:PostalAddress. CII: ram:CountryID inside ram:BuyerTradeParty/ram:PostalTradeAddress."
+  de:
+    title: "Der Ländercode des Käufers fehlt"
+    detail: "Die Anschrift des Käufers (BG-8) muss einen Ländercode (BT-55) nach ISO 3166-1 enthalten, z. B. DE. Er bestimmt, wo die Leistung umsatzsteuerlich empfangen wird."
+    fix: "UBL: cac:Country/cbc:IdentificationCode in der cac:PostalAddress des Käufers. CII: ram:CountryID in ram:BuyerTradeParty/ram:PostalTradeAddress."
+
+# --- Calculations and coherence (EN 16931) ---
+BR-CO-09:
+  en:
+    title: "A VAT identifier is missing its country prefix"
+    detail: "The seller VAT identifier (BT-31), seller tax representative VAT identifier (BT-63) and buyer VAT identifier (BT-48) must start with the ISO 3166-1 alpha-2 code of the issuing country — e.g. DE123456789. (Greece may use the prefix EL.)"
+    fix: "Prefix the VAT number with its country code, e.g. DE followed by the number, with no spaces. UBL: cac:PartyTaxScheme/cbc:CompanyID. CII: ram:SpecifiedTaxRegistration/ram:ID with schemeID=\"VA\"."
+  de:
+    title: "Einer USt-IdNr. fehlt das Länderpräfix"
+    detail: "Die USt-IdNr. des Verkäufers (BT-31), des Steuervertreters (BT-63) und des Käufers (BT-48) muss mit dem ISO-3166-1-alpha-2-Code des ausstellenden Landes beginnen — z. B. DE123456789. (Griechenland darf das Präfix EL verwenden.)"
+    fix: "Der USt-IdNr. den Ländercode voranstellen, z. B. DE direkt gefolgt von der Nummer, ohne Leerzeichen. UBL: cac:PartyTaxScheme/cbc:CompanyID. CII: ram:SpecifiedTaxRegistration/ram:ID mit schemeID=\"VA\"."
+BR-CO-16:
+  en:
+    title: "The amount due doesn't reconcile"
+    detail: "The amount due for payment (BT-115) must equal the invoice total with VAT (BT-112), minus the paid amount (BT-113), plus the rounding amount (BT-114). This is the figure the buyer's system schedules for payment."
+    fix: "Recompute BT-115 = BT-112 − BT-113 + BT-114. UBL: cac:LegalMonetaryTotal/cbc:PayableAmount (with cbc:PrepaidAmount and cbc:PayableRoundingAmount if used). CII: ram:DuePayableAmount (with ram:TotalPrepaidAmount and ram:RoundingAmount) in ram:SpecifiedTradeSettlementHeaderMonetarySummation."
+  de:
+    title: "Der fällige Betrag geht nicht auf"
+    detail: "Der fällige Zahlbetrag (BT-115) muss dem Rechnungsbetrag mit Umsatzsteuer (BT-112) abzüglich bereits gezahlter Beträge (BT-113) und zuzüglich des Rundungsbetrags (BT-114) entsprechen. Diesen Betrag stellt das System des Käufers zur Zahlung ein."
+    fix: "BT-115 = BT-112 − BT-113 + BT-114 neu berechnen. UBL: cac:LegalMonetaryTotal/cbc:PayableAmount (ggf. mit cbc:PrepaidAmount und cbc:PayableRoundingAmount). CII: ram:DuePayableAmount (ggf. mit ram:TotalPrepaidAmount und ram:RoundingAmount) in ram:SpecifiedTradeSettlementHeaderMonetarySummation."
+BR-CO-17:
+  en:
+    title: "A VAT category amount doesn't equal base × rate"
+    detail: "In each VAT breakdown entry, the VAT amount (BT-117) must equal the taxable base (BT-116) multiplied by the rate (BT-119) divided by 100, rounded to two decimals. A mismatch usually comes from rounding per line instead of per category."
+    fix: "Recompute each category: VAT amount = taxable amount × rate ÷ 100, rounded to 2 decimals. UBL: cbc:TaxAmount, cbc:TaxableAmount and cac:TaxCategory/cbc:Percent within each cac:TaxSubtotal. CII: ram:CalculatedAmount, ram:BasisAmount and ram:RateApplicablePercent within each ram:ApplicableTradeTax."
+  de:
+    title: "Ein Umsatzsteuerbetrag entspricht nicht Bemessungsgrundlage × Steuersatz"
+    detail: "In jeder Position der Umsatzsteuer-Aufschlüsselung muss der Steuerbetrag (BT-117) der Bemessungsgrundlage (BT-116) multipliziert mit dem Steuersatz (BT-119) geteilt durch 100 entsprechen, gerundet auf zwei Nachkommastellen. Abweichungen entstehen meist durch Rundung je Position statt je Kategorie."
+    fix: "Jede Kategorie neu berechnen: Steuerbetrag = Bemessungsgrundlage × Steuersatz ÷ 100, auf 2 Nachkommastellen gerundet. UBL: cbc:TaxAmount, cbc:TaxableAmount und cac:TaxCategory/cbc:Percent je cac:TaxSubtotal. CII: ram:CalculatedAmount, ram:BasisAmount und ram:RateApplicablePercent je ram:ApplicableTradeTax."
+BR-CO-19:
+  en:
+    title: "The invoicing period has no start or end date"
+    detail: "When an invoicing period (BG-14) is given, it must contain a start date (BT-73), an end date (BT-74), or both. An empty period conveys nothing and blocks period-based VAT allocation."
+    fix: "Fill in at least one date — or remove the empty period group. UBL: cbc:StartDate / cbc:EndDate inside cac:InvoicePeriod. CII: ram:StartDateTime / ram:EndDateTime inside ram:BillingSpecifiedPeriod."
+  de:
+    title: "Der Abrechnungszeitraum hat weder Anfangs- noch Enddatum"
+    detail: "Wird ein Abrechnungszeitraum (BG-14) angegeben, muss er ein Anfangsdatum (BT-73), ein Enddatum (BT-74) oder beides enthalten. Ein leerer Zeitraum sagt nichts aus und verhindert die periodengerechte Zuordnung der Umsatzsteuer."
+    fix: "Mindestens ein Datum eintragen — oder die leere Zeitraumgruppe entfernen. UBL: cbc:StartDate / cbc:EndDate in cac:InvoicePeriod. CII: ram:StartDateTime / ram:EndDateTime in ram:BillingSpecifiedPeriod."
+
+BR-53:
+  en:
+    title: "VAT accounting currency given, but no VAT total in that currency"
+    detail: "When a separate VAT accounting currency (BT-6) is declared, the invoice must also state the total VAT amount in that currency (BT-111). Tax authorities need the VAT figure in the national currency."
+    fix: "Add the VAT total in the accounting currency. UBL: a second cac:TaxTotal/cbc:TaxAmount with @currencyID set to the accounting currency. CII: ram:TaxTotalAmount with @currencyID set accordingly. Or remove BT-6 if it isn't needed."
+  de:
+    title: "Steuerwährung angegeben, aber kein Umsatzsteuerbetrag in dieser Währung"
+    detail: "Wird eine abweichende Steuerwährung (BT-6) angegeben, muss die Rechnung auch den Umsatzsteuer-Gesamtbetrag in dieser Währung ausweisen (BT-111). Die Finanzverwaltung benötigt den Steuerbetrag in der Landeswährung."
+    fix: "Den Umsatzsteuerbetrag in der Steuerwährung ergänzen. UBL: ein zweites cac:TaxTotal/cbc:TaxAmount mit @currencyID der Steuerwährung. CII: ram:TaxTotalAmount mit entsprechendem @currencyID. Oder BT-6 entfernen, falls nicht benötigt."
+BR-CO-11:
+  en:
+    title: "The document-level allowance total doesn't match its items"
+    detail: "The sum of allowances on document level (BT-107) must equal the sum of all individual document-level allowance amounts (BT-92). One rounded or forgotten allowance breaks the reconciliation."
+    fix: "Recompute BT-107 as the exact sum of every document-level allowance amount. UBL: cac:LegalMonetaryTotal/cbc:AllowanceTotalAmount = Σ cac:AllowanceCharge[cbc:ChargeIndicator='false']/cbc:Amount. CII: ram:AllowanceTotalAmount in the monetary summation."
+  de:
+    title: "Die Summe der Nachlässe passt nicht zu den Einzelnachlässen"
+    detail: "Die Summe der Nachlässe auf Dokumentebene (BT-107) muss der Summe aller einzelnen Nachlassbeträge (BT-92) entsprechen. Ein gerundeter oder vergessener Nachlass bringt die Abstimmung zum Scheitern."
+    fix: "BT-107 als exakte Summe aller Nachlassbeträge auf Dokumentebene neu berechnen. UBL: cac:LegalMonetaryTotal/cbc:AllowanceTotalAmount = Σ cac:AllowanceCharge[cbc:ChargeIndicator='false']/cbc:Amount. CII: ram:AllowanceTotalAmount in der Summengruppe."
+BR-CO-12:
+  en:
+    title: "The document-level charge total doesn't match its items"
+    detail: "The sum of charges on document level (BT-108) must equal the sum of all individual document-level charge amounts (BT-99). One rounded or forgotten charge breaks the reconciliation."
+    fix: "Recompute BT-108 as the exact sum of every document-level charge amount. UBL: cac:LegalMonetaryTotal/cbc:ChargeTotalAmount = Σ cac:AllowanceCharge[cbc:ChargeIndicator='true']/cbc:Amount. CII: ram:ChargeTotalAmount in the monetary summation."
+  de:
+    title: "Die Summe der Zuschläge passt nicht zu den Einzelzuschlägen"
+    detail: "Die Summe der Zuschläge auf Dokumentebene (BT-108) muss der Summe aller einzelnen Zuschlagsbeträge (BT-99) entsprechen. Ein gerundeter oder vergessener Zuschlag bringt die Abstimmung zum Scheitern."
+    fix: "BT-108 als exakte Summe aller Zuschlagsbeträge auf Dokumentebene neu berechnen. UBL: cac:LegalMonetaryTotal/cbc:ChargeTotalAmount = Σ cac:AllowanceCharge[cbc:ChargeIndicator='true']/cbc:Amount. CII: ram:ChargeTotalAmount in der Summengruppe."
+BR-CO-18:
+  en:
+    title: "The VAT breakdown is missing entirely"
+    detail: "Every invoice must contain at least one VAT breakdown group (BG-23) — the per-category summary of taxable amount and tax. Without it neither the buyer nor the tax office can verify the VAT."
+    fix: "Add the breakdown. UBL: cac:TaxTotal with at least one cac:TaxSubtotal (taxable amount, tax amount, category, rate). CII: at least one ram:ApplicableTradeTax under ram:ApplicableHeaderTradeSettlement."
+  de:
+    title: "Die Umsatzsteuer-Aufschlüsselung fehlt vollständig"
+    detail: "Jede Rechnung muss mindestens eine Umsatzsteuer-Aufschlüsselung (BG-23) enthalten — die Zusammenfassung von Bemessungsgrundlage und Steuer je Kategorie. Ohne sie können weder Käufer noch Finanzamt die Umsatzsteuer nachvollziehen."
+    fix: "Die Aufschlüsselung ergänzen. UBL: cac:TaxTotal mit mindestens einem cac:TaxSubtotal (Bemessungsgrundlage, Steuerbetrag, Kategorie, Satz). CII: mindestens ein ram:ApplicableTradeTax unter ram:ApplicableHeaderTradeSettlement."
+
+# --- VAT breakdown consistency (EN 16931, standard-rated category) ---
+BR-S-01:
+  en:
+    title: "Standard-rated items but no standard-rated VAT breakdown"
+    detail: "If any invoice line, document-level allowance or charge uses VAT category 'S' (standard rated), the VAT breakdown (BG-23) must contain at least one entry with category code 'S'. Otherwise the standard-rated amounts have no matching tax summary."
+    fix: "Add a VAT breakdown entry for the standard rate. UBL: a cac:TaxSubtotal under cac:TaxTotal whose cac:TaxCategory/cbc:ID is 'S'. CII: a ram:ApplicableTradeTax with ram:CategoryCode 'S' under ram:ApplicableHeaderTradeSettlement."
+  de:
+    title: "Positionen zum Regelsteuersatz, aber keine passende Umsatzsteuer-Aufschlüsselung"
+    detail: "Verwendet eine Rechnungsposition, ein Nachlass oder ein Zuschlag auf Dokumentebene die Umsatzsteuer-Kategorie 'S' (Regelsteuersatz), muss die Aufschlüsselung (BG-23) mindestens einen Eintrag mit Kategorie 'S' enthalten. Sonst fehlt den Beträgen zum Regelsteuersatz die zugehörige Steuerzusammenfassung."
+    fix: "Einen Aufschlüsselungseintrag für den Regelsteuersatz ergänzen. UBL: ein cac:TaxSubtotal unter cac:TaxTotal mit cac:TaxCategory/cbc:ID = 'S'. CII: ein ram:ApplicableTradeTax mit ram:CategoryCode 'S' unter ram:ApplicableHeaderTradeSettlement."
+BR-S-05:
+  en:
+    title: "A standard-rated line has a VAT rate of zero"
+    detail: "On invoice lines with VAT category 'S' (standard rated), the VAT rate (BT-152) must be greater than zero. A zero rate belongs to category 'Z' (zero rated), not 'S' — mixing them up corrupts the VAT breakdown."
+    fix: "Either enter the real rate (e.g. 19 or 7 in Germany) or change the line's category to 'Z'. UBL: cac:Item/cac:ClassifiedTaxCategory — cbc:Percent and cbc:ID. CII: the line's ram:ApplicableTradeTax — ram:RateApplicablePercent and ram:CategoryCode."
+  de:
+    title: "Eine Position zum Regelsteuersatz hat den Steuersatz 0"
+    detail: "Bei Rechnungspositionen mit Umsatzsteuer-Kategorie 'S' (Regelsteuersatz) muss der Steuersatz (BT-152) größer als null sein. Ein Nullsatz gehört zur Kategorie 'Z' (Nullsatz), nicht zu 'S' — eine Verwechslung macht die Umsatzsteuer-Aufschlüsselung unbrauchbar."
+    fix: "Entweder den tatsächlichen Satz eintragen (in Deutschland z. B. 19 oder 7) oder die Kategorie der Position auf 'Z' ändern. UBL: cac:Item/cac:ClassifiedTaxCategory — cbc:Percent und cbc:ID. CII: ram:ApplicableTradeTax der Position — ram:RateApplicablePercent und ram:CategoryCode."
+
+# --- VAT exemption coherence (EN 16931, category E) ---
+BR-E-01:
+  en:
+    title: "VAT-exempt items but no matching exempt breakdown"
+    detail: "If any invoice line, document-level allowance or charge uses VAT category 'E' (exempt from VAT), the invoice must contain exactly one VAT breakdown entry (BG-23) with category code 'E'. Exempt amounts need their own summary — with an exemption reason."
+    fix: "Add (exactly one) breakdown entry for category 'E'. UBL: a cac:TaxSubtotal whose cac:TaxCategory/cbc:ID is 'E', typically with cbc:TaxExemptionReason. CII: one ram:ApplicableTradeTax with ram:CategoryCode 'E' and ram:ExemptionReason."
+  de:
+    title: "Steuerbefreite Positionen ohne passende Aufschlüsselung"
+    detail: "Verwendet eine Rechnungsposition, ein Nachlass oder ein Zuschlag die Umsatzsteuer-Kategorie 'E' (steuerbefreit), muss die Rechnung genau einen Aufschlüsselungseintrag (BG-23) mit Kategorie 'E' enthalten. Befreite Beträge brauchen eine eigene Zusammenfassung — mit Befreiungsgrund."
+    fix: "Genau einen Aufschlüsselungseintrag für Kategorie 'E' ergänzen. UBL: ein cac:TaxSubtotal mit cac:TaxCategory/cbc:ID = 'E', üblicherweise mit cbc:TaxExemptionReason. CII: ein ram:ApplicableTradeTax mit ram:CategoryCode 'E' und ram:ExemptionReason."
+BR-E-08:
+  en:
+    title: "The VAT-exempt base doesn't match its lines"
+    detail: "In the VAT breakdown entry with category 'E' (exempt), the taxable amount (BT-116) must equal the sum of the net amounts of all exempt lines, minus exempt document-level allowances, plus exempt document-level charges. The exempt base must tie back to the exempt items."
+    fix: "Recompute the 'E' entry's taxable amount from the exempt lines and the exempt document-level allowances/charges. UBL: cbc:TaxableAmount in the cac:TaxSubtotal whose category is 'E'. CII: ram:BasisAmount in the ram:ApplicableTradeTax with category 'E'."
+  de:
+    title: "Die steuerbefreite Bemessungsgrundlage passt nicht zu den Positionen"
+    detail: "Im Aufschlüsselungseintrag der Kategorie 'E' (steuerbefreit) muss die Bemessungsgrundlage (BT-116) der Summe der Nettobeträge aller befreiten Positionen entsprechen, abzüglich befreiter Nachlässe und zuzüglich befreiter Zuschläge auf Dokumentebene. Die befreite Bemessungsgrundlage muss zu den befreiten Umsätzen passen."
+    fix: "Die Bemessungsgrundlage des 'E'-Eintrags aus den befreiten Positionen sowie den befreiten Nachlässen/Zuschlägen auf Dokumentebene neu berechnen. UBL: cbc:TaxableAmount im cac:TaxSubtotal der Kategorie 'E'. CII: ram:BasisAmount im ram:ApplicableTradeTax der Kategorie 'E'."
+
+# --- German national rules (XRechnung / KoSIT), continued ---
+BR-DE-TMP-32:
+  en:
+    title: "No delivery date or invoicing period given"
+    detail: "German VAT law expects the invoice to state when the supply took place. The invoice should therefore contain the actual delivery date (BT-72), an invoicing period (BG-14), or an invoice line period (BG-26) on every line. This is an informational notice, not a rejection."
+    fix: "Add one of the three. UBL: cac:Delivery/cbc:ActualDeliveryDate, or cac:InvoicePeriod with start/end date, or cac:InvoicePeriod per line. CII: ram:ActualDeliverySupplyChainEvent/ram:OccurrenceDateTime, or ram:BillingSpecifiedPeriod at document or line level."
+  de:
+    title: "Kein Liefer-/Leistungsdatum und kein Abrechnungszeitraum angegeben"
+    detail: "Das Umsatzsteuerrecht erwartet die Angabe, wann die Leistung erbracht wurde. Die Rechnung sollte daher das tatsächliche Lieferdatum (BT-72), einen Abrechnungszeitraum (BG-14) oder in jeder Position einen Positionszeitraum (BG-26) enthalten. Dies ist ein Hinweis, keine Ablehnung."
+    fix: "Eine der drei Angaben ergänzen. UBL: cac:Delivery/cbc:ActualDeliveryDate, cac:InvoicePeriod mit Anfangs-/Enddatum oder cac:InvoicePeriod je Position. CII: ram:ActualDeliverySupplyChainEvent/ram:OccurrenceDateTime oder ram:BillingSpecifiedPeriod auf Dokument- oder Positionsebene."
+BR-DE-2:
+  en:
+    title: "The seller contact group is missing"
+    detail: "XRechnung requires the SELLER CONTACT group (BG-6) — contact name, telephone and e-mail of the seller. German public-sector buyers rely on it for queries about the invoice."
+    fix: "Add the contact group. UBL: cac:Contact inside cac:AccountingSupplierParty/cac:Party, with cbc:Name, cbc:Telephone and cbc:ElectronicMail. CII: ram:DefinedTradeContact inside ram:SellerTradeParty."
+  de:
+    title: "Die Kontaktgruppe des Verkäufers fehlt"
+    detail: "XRechnung verlangt die Gruppe „SELLER CONTACT“ (BG-6) — Ansprechpartner, Telefonnummer und E-Mail des Verkäufers. Öffentliche Auftraggeber sind bei Rückfragen zur Rechnung darauf angewiesen."
+    fix: "Die Kontaktgruppe ergänzen. UBL: cac:Contact in cac:AccountingSupplierParty/cac:Party, mit cbc:Name, cbc:Telephone und cbc:ElectronicMail. CII: ram:DefinedTradeContact in ram:SellerTradeParty."
+BR-DE-3:
+  en:
+    title: "The seller's city is missing"
+    detail: "XRechnung requires the Seller city (BT-37) in the seller's postal address. EN 16931 leaves it optional; the German CIUS makes it mandatory."
+    fix: "UBL: cbc:CityName inside cac:AccountingSupplierParty/cac:Party/cac:PostalAddress. CII: ram:CityName inside ram:SellerTradeParty/ram:PostalTradeAddress."
+  de:
+    title: "Der Ort des Verkäufers fehlt"
+    detail: "XRechnung verlangt den Ort des Verkäufers (BT-37) in dessen Anschrift. In EN 16931 ist die Angabe optional; die deutsche CIUS macht sie zur Pflicht."
+    fix: "UBL: cbc:CityName in cac:AccountingSupplierParty/cac:Party/cac:PostalAddress. CII: ram:CityName in ram:SellerTradeParty/ram:PostalTradeAddress."
+BR-DE-4:
+  en:
+    title: "The seller's post code is missing"
+    detail: "XRechnung requires the Seller post code (BT-38) in the seller's postal address. EN 16931 leaves it optional; the German CIUS makes it mandatory."
+    fix: "UBL: cbc:PostalZone inside cac:AccountingSupplierParty/cac:Party/cac:PostalAddress. CII: ram:PostcodeCode inside ram:SellerTradeParty/ram:PostalTradeAddress."
+  de:
+    title: "Die Postleitzahl des Verkäufers fehlt"
+    detail: "XRechnung verlangt die Postleitzahl des Verkäufers (BT-38) in dessen Anschrift. In EN 16931 ist die Angabe optional; die deutsche CIUS macht sie zur Pflicht."
+    fix: "UBL: cbc:PostalZone in cac:AccountingSupplierParty/cac:Party/cac:PostalAddress. CII: ram:PostcodeCode in ram:SellerTradeParty/ram:PostalTradeAddress."
+BR-DE-8:
+  en:
+    title: "The buyer's city is missing"
+    detail: "XRechnung requires the Buyer city (BT-52) in the buyer's postal address. EN 16931 leaves it optional; the German CIUS makes it mandatory."
+    fix: "UBL: cbc:CityName inside cac:AccountingCustomerParty/cac:Party/cac:PostalAddress. CII: ram:CityName inside ram:BuyerTradeParty/ram:PostalTradeAddress."
+  de:
+    title: "Der Ort des Käufers fehlt"
+    detail: "XRechnung verlangt den Ort des Käufers (BT-52) in dessen Anschrift. In EN 16931 ist die Angabe optional; die deutsche CIUS macht sie zur Pflicht."
+    fix: "UBL: cbc:CityName in cac:AccountingCustomerParty/cac:Party/cac:PostalAddress. CII: ram:CityName in ram:BuyerTradeParty/ram:PostalTradeAddress."
+BR-DE-9:
+  en:
+    title: "The buyer's post code is missing"
+    detail: "XRechnung requires the Buyer post code (BT-53) in the buyer's postal address. EN 16931 leaves it optional; the German CIUS makes it mandatory."
+    fix: "UBL: cbc:PostalZone inside cac:AccountingCustomerParty/cac:Party/cac:PostalAddress. CII: ram:PostcodeCode inside ram:BuyerTradeParty/ram:PostalTradeAddress."
+  de:
+    title: "Die Postleitzahl des Käufers fehlt"
+    detail: "XRechnung verlangt die Postleitzahl des Käufers (BT-53) in dessen Anschrift. In EN 16931 ist die Angabe optional; die deutsche CIUS macht sie zur Pflicht."
+    fix: "UBL: cbc:PostalZone in cac:AccountingCustomerParty/cac:Party/cac:PostalAddress. CII: ram:PostcodeCode in ram:BuyerTradeParty/ram:PostalTradeAddress."
+BR-DE-14:
+  en:
+    title: "A VAT category rate is missing"
+    detail: "XRechnung requires the VAT category rate (BT-119) in every VAT breakdown entry — even where EN 16931 would allow omitting it (e.g. some exemption categories). Every breakdown entry must state its percentage."
+    fix: "Add the percentage to each breakdown entry. UBL: cac:TaxCategory/cbc:Percent inside every cac:TaxSubtotal (use 0 for exempt categories). CII: ram:RateApplicablePercent inside every ram:ApplicableTradeTax."
+  de:
+    title: "Ein Umsatzsteuersatz fehlt in der Aufschlüsselung"
+    detail: "XRechnung verlangt den Steuersatz (BT-119) in jedem Eintrag der Umsatzsteuer-Aufschlüsselung — auch dort, wo EN 16931 ihn weglassen ließe (z. B. bei manchen Befreiungskategorien). Jeder Eintrag muss seinen Prozentsatz ausweisen."
+    fix: "Den Prozentsatz in jedem Eintrag ergänzen. UBL: cac:TaxCategory/cbc:Percent in jedem cac:TaxSubtotal (bei befreiten Kategorien 0 angeben). CII: ram:RateApplicablePercent in jedem ram:ApplicableTradeTax."
+BR-DE-16:
+  en:
+    title: "No seller VAT or tax identification given"
+    detail: "When the invoice uses VAT category codes S, Z, E, AE, K, G, L or M, XRechnung requires at least one of: the Seller VAT identifier (BT-31), the Seller tax registration identifier (BT-32), or the SELLER TAX REPRESENTATIVE PARTY group (BG-11). The tax office must be able to attribute the tax."
+    fix: "Add the seller's VAT identifier or tax number. UBL: cac:PartyTaxScheme/cbc:CompanyID under cac:AccountingSupplierParty/cac:Party (scheme VAT for BT-31, FC for the national tax number BT-32). CII: ram:SpecifiedTaxRegistration/ram:ID with schemeID=\"VA\" (BT-31) or \"FC\" (BT-32) in ram:SellerTradeParty."
+  de:
+    title: "Weder USt-IdNr. noch Steuernummer des Verkäufers angegeben"
+    detail: "Verwendet die Rechnung die Umsatzsteuer-Kategoriecodes S, Z, E, AE, K, G, L oder M, verlangt XRechnung mindestens eines der Elemente: USt-IdNr. des Verkäufers (BT-31), Steuernummer des Verkäufers (BT-32) oder die Gruppe „SELLER TAX REPRESENTATIVE PARTY“ (BG-11). Das Finanzamt muss die Steuer zuordnen können."
+    fix: "USt-IdNr. oder Steuernummer des Verkäufers ergänzen. UBL: cac:PartyTaxScheme/cbc:CompanyID unter cac:AccountingSupplierParty/cac:Party (Schema VAT für BT-31, FC für die Steuernummer BT-32). CII: ram:SpecifiedTaxRegistration/ram:ID mit schemeID=\"VA\" (BT-31) oder \"FC\" (BT-32) in ram:SellerTradeParty."
+BR-DE-17:
+  en:
+    title: "An uncommon invoice type code is used"
+    detail: "XRechnung expects the invoice type code (BT-3) to be one of: 326 (partial invoice), 380 (commercial invoice), 384 (corrected invoice), 389 (self-billed invoice), 381 (credit note), 875/876/877 (construction invoices). Other UNTDID 1001 codes trigger this warning and may not be processed by all receivers."
+    fix: "Use one of the listed codes — for a normal invoice, 380. UBL: cbc:InvoiceTypeCode (or cbc:CreditNoteTypeCode). CII: ram:TypeCode under rsm:ExchangedDocument."
+  de:
+    title: "Ein unüblicher Rechnungstyp-Code wird verwendet"
+    detail: "XRechnung erwartet als Rechnungstyp (BT-3) einen der Codes: 326 (Abschlagsrechnung), 380 (Handelsrechnung), 384 (korrigierte Rechnung), 389 (Gutschrift im Selbstfakturierungsverfahren), 381 (Gutschrift), 875/876/877 (Bau-Abschlags-/Schlussrechnungen). Andere UNTDID-1001-Codes lösen diese Warnung aus und werden nicht von allen Empfängern verarbeitet."
+    fix: "Einen der genannten Codes verwenden — für eine normale Rechnung 380. UBL: cbc:InvoiceTypeCode (bzw. cbc:CreditNoteTypeCode). CII: ram:TypeCode unter rsm:ExchangedDocument."
+BR-DE-18:
+  en:
+    title: "The cash-discount (Skonto) lines are malformed"
+    detail: "XRechnung prescribes a strict machine-readable format for cash-discount terms in the payment terms (BT-20): each line reads #SKONTO#TAGE=n#PROZENT=n.nn# (optionally #BASISBETRAG=n.nn# as a fourth segment), written in capitals, percentages with two decimals separated by a dot, each entry closed with # and followed by a line break. Any other text in that pattern fails."
+    fix: "Format each Skonto entry exactly, e.g. #SKONTO#TAGE=14#PROZENT=2.00# followed by a newline. UBL: first cac:PaymentTerms/cbc:Note. CII: ram:SpecifiedTradePaymentTerms/ram:Description. Remove extra spaces — the format allows none."
+  de:
+    title: "Die Skonto-Angaben sind falsch formatiert"
+    detail: "XRechnung schreibt für Skonto-Angaben in den Zahlungsbedingungen (BT-20) ein striktes maschinenlesbares Format vor: je Zeile #SKONTO#TAGE=n#PROZENT=n.nn# (optional #BASISBETRAG=n.nn# als viertes Segment), in Großbuchstaben, Prozentwerte mit Punkt und zwei Nachkommastellen, jeder Eintrag mit # abgeschlossen und von einem Zeilenumbruch gefolgt. Abweichender Text in diesem Muster ist unzulässig."
+    fix: "Jeden Skonto-Eintrag exakt formatieren, z. B. #SKONTO#TAGE=14#PROZENT=2.00# gefolgt von einem Zeilenumbruch. UBL: erstes cac:PaymentTerms/cbc:Note. CII: ram:SpecifiedTradePaymentTerms/ram:Description. Zusätzliche Leerzeichen entfernen — das Format erlaubt keine."
+BR-DE-21:
+  en:
+    title: "The specification identifier is not the XRechnung identifier"
+    detail: "The specification identifier (BT-24) should syntactically match the XRechnung standard's identifier. A different value means receivers will not treat the file as an XRechnung — this warning usually indicates a wrong or outdated CustomizationID."
+    fix: "Set the current XRechnung identifier, e.g. urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0. UBL: cbc:CustomizationID. CII: ram:ID in rsm:ExchangedDocumentContext/ram:GuidelineSpecifiedDocumentContextParameter."
+  de:
+    title: "Die Spezifikationskennung entspricht nicht der XRechnung-Kennung"
+    detail: "Die Spezifikationskennung (BT-24) soll syntaktisch der Kennung des Standards XRechnung entsprechen. Ein abweichender Wert führt dazu, dass Empfänger die Datei nicht als XRechnung behandeln — diese Warnung deutet meist auf eine falsche oder veraltete CustomizationID hin."
+    fix: "Die aktuelle XRechnung-Kennung eintragen, z. B. urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0. UBL: cbc:CustomizationID. CII: ram:ID in rsm:ExchangedDocumentContext/ram:GuidelineSpecifiedDocumentContextParameter."
+
+# --- Code lists (EN 16931) ---
+BR-CL-10:
+  en:
+    title: "An identifier uses an unknown scheme"
+    detail: "Scheme identifiers on party/item identifiers (the schemeID attribute) must come from the ISO 6523 ICD list — e.g. 0088 for GLN or 0204 for the German Leitweg-ID. An unlisted scheme means receivers cannot interpret the identifier."
+    fix: "Replace the schemeID with the correct ISO 6523 code (e.g. schemeID=\"0088\" for a GLN). UBL: the @schemeID attribute on the affected cbc:ID / cbc:CompanyID. CII: the @schemeID on the corresponding ram:ID/ram:GlobalID."
+  de:
+    title: "Eine Kennung verwendet ein unbekanntes Schema"
+    detail: "Schema-Kennungen an Partei- und Artikelkennungen (Attribut schemeID) müssen aus der ISO-6523-ICD-Liste stammen — z. B. 0088 für GLN oder 0204 für die deutsche Leitweg-ID. Ein nicht gelistetes Schema macht die Kennung für Empfänger nicht interpretierbar."
+    fix: "Das schemeID-Attribut durch den korrekten ISO-6523-Code ersetzen (z. B. schemeID=\"0088\" für eine GLN). UBL: das @schemeID am betroffenen cbc:ID / cbc:CompanyID. CII: das @schemeID am entsprechenden ram:ID/ram:GlobalID."
+BR-CL-13:
+  en:
+    title: "An item classification uses an unknown code list"
+    detail: "The item classification identifier's scheme (the listID attribute, BT-158) must come from the UNTDID 7143 list — e.g. TST for eCl@ss or STI for CPV-like schemes. An unlisted value makes the classification unusable."
+    fix: "Set the listID to a UNTDID 7143 code. UBL: the @listID attribute on cac:Item/cac:CommodityClassification/cbc:ItemClassificationCode. CII: the @listID on ram:DesignatedProductClassification/ram:ClassCode."
+  de:
+    title: "Eine Artikelklassifizierung verwendet eine unbekannte Codeliste"
+    detail: "Das Schema der Artikelklassifikations-Kennung (Attribut listID, BT-158) muss aus der Liste UNTDID 7143 stammen. Ein nicht gelisteter Wert macht die Klassifizierung unbrauchbar."
+    fix: "Das listID-Attribut auf einen UNTDID-7143-Code setzen. UBL: das @listID an cac:Item/cac:CommodityClassification/cbc:ItemClassificationCode. CII: das @listID an ram:DesignatedProductClassification/ram:ClassCode."
+BR-CL-17:
+  en:
+    title: "An invalid VAT category code is used"
+    detail: "VAT category codes must come from the UNCL 5305 list used by EN 16931: S (standard), Z (zero rated), E (exempt), AE (reverse charge), K (intra-community), G (export), O (not subject to VAT), L/M (Canary Islands/Ceuta-Melilla). Any other value fails."
+    fix: "Replace the category code with the correct UNCL 5305 value. UBL: cac:TaxCategory/cbc:ID and cac:ClassifiedTaxCategory/cbc:ID. CII: ram:CategoryCode in ram:ApplicableTradeTax."
+  de:
+    title: "Ein ungültiger Umsatzsteuer-Kategoriecode wird verwendet"
+    detail: "Umsatzsteuer-Kategoriecodes müssen aus der von EN 16931 genutzten Liste UNCL 5305 stammen: S (Regelsteuersatz), Z (Nullsatz), E (steuerbefreit), AE (Umkehr der Steuerschuld), K (innergemeinschaftlich), G (Ausfuhr), O (nicht steuerbar), L/M (Kanarische Inseln/Ceuta-Melilla). Andere Werte sind unzulässig."
+    fix: "Den Kategoriecode durch den korrekten UNCL-5305-Wert ersetzen. UBL: cac:TaxCategory/cbc:ID und cac:ClassifiedTaxCategory/cbc:ID. CII: ram:CategoryCode in ram:ApplicableTradeTax."
+BR-CL-21:
+  en:
+    title: "An item standard identifier uses an unknown scheme"
+    detail: "The scheme of the item standard identifier (BT-157, e.g. a GTIN) must come from the ISO 6523 ICD list — for GTIN that is 0160. An unlisted scheme means the article number cannot be resolved."
+    fix: "Set the correct ISO 6523 code, e.g. schemeID=\"0160\" for GTIN. UBL: the @schemeID attribute on cac:Item/cac:StandardItemIdentification/cbc:ID. CII: the @schemeID on ram:SpecifiedTradeProduct/ram:GlobalID."
+  de:
+    title: "Eine Standard-Artikelkennung verwendet ein unbekanntes Schema"
+    detail: "Das Schema der Standard-Artikelkennung (BT-157, z. B. eine GTIN) muss aus der ISO-6523-ICD-Liste stammen — für GTIN ist das 0160. Ein nicht gelistetes Schema macht die Artikelnummer nicht auflösbar."
+    fix: "Den korrekten ISO-6523-Code setzen, z. B. schemeID=\"0160\" für GTIN. UBL: das @schemeID an cac:Item/cac:StandardItemIdentification/cbc:ID. CII: das @schemeID an ram:SpecifiedTradeProduct/ram:GlobalID."
+BR-CL-25:
+  en:
+    title: "An endpoint identifier uses an unknown scheme"
+    detail: "The scheme of the electronic address (endpoint) identifiers of seller and buyer (BT-34/BT-49) must come from the CEF EAS list — e.g. EM for e-mail, 0088 for GLN, 9930 for a German VAT number. Receivers route the invoice by this scheme."
+    fix: "Set a valid EAS code, e.g. schemeID=\"EM\" for an e-mail address. UBL: the @schemeID attribute on cbc:EndpointID of both parties. CII: the @schemeID on ram:URIUniversalCommunication/ram:URIID."
+  de:
+    title: "Eine elektronische Adresse verwendet ein unbekanntes Schema"
+    detail: "Das Schema der elektronischen Adressen (Endpunkte) von Verkäufer und Käufer (BT-34/BT-49) muss aus der CEF-EAS-Liste stammen — z. B. EM für E-Mail, 0088 für GLN, 9930 für eine deutsche USt-IdNr. Empfänger leiten die Rechnung anhand dieses Schemas weiter."
+    fix: "Einen gültigen EAS-Code setzen, z. B. schemeID=\"EM\" für eine E-Mail-Adresse. UBL: das @schemeID an cbc:EndpointID beider Parteien. CII: das @schemeID an ram:URIUniversalCommunication/ram:URIID."

@@ -12,17 +12,14 @@ def test_loads_and_merges_yaml_files():
     assert "PDF-NO-XML" in ex     # from errors.yaml
 
 
-def test_seed_rules_have_full_bilingual_content():
+def test_at_least_50_curated_rules_all_bilingual():
     ex = load_explanations()
-    seeds = ["BR-02", "BR-16", "BR-CO-10", "BR-CO-13", "BR-CO-14", "BR-CO-15",
-             "BR-CO-25", "BR-S-08", "BR-DE-1", "BR-DE-5", "BR-DE-6", "BR-DE-15",
-             "BR-DE-23-a", "BR-DE-23-b", "XSD", "PARSE", "PDF-NO-XML", "PDF-ENCRYPTED",
-             "PDF-CORRUPT", "SIZE-LIMIT", "UNKNOWN-FORMAT",
-             "PROFILE-NOT-EN16931", "TIMEOUT", "ENGINE-ERROR"]
-    for rule in seeds:
+    assert len(ex) >= 50
+    for rule, entry in ex.items():
         for lang in ("en", "de"):
-            entry = ex[rule][lang]
-            assert entry["title"] and entry["detail"] and entry["fix"], f"{rule}/{lang}"
+            assert entry.get(lang), f"{rule} missing {lang}"
+            for field in ("title", "detail", "fix"):
+                assert entry[lang].get(field), f"{rule}/{lang}/{field} empty"
 
 
 def test_attach_known_rule_de():
