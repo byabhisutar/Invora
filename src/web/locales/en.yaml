@@ -23,6 +23,8 @@ results:
   fix: "Fix:"
   official_text: "Official rule text"
   line: "line"
+  syntax_label: "Syntax:"
+  zugferd_profile_label: "ZUGFeRD profile:"
   rules_applied: "XRechnung rules applied"
   rules_not_applied: "XRechnung rules not applied"
 nav:

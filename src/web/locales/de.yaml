@@ -23,6 +23,8 @@ results:
   fix: "Lösung:"
   official_text: "Offizieller Regeltext"
   line: "Zeile"
+  syntax_label: "Syntax:"
+  zugferd_profile_label: "ZUGFeRD-Profil:"
   rules_applied: "XRechnung-Regeln angewendet"
   rules_not_applied: "XRechnung-Regeln nicht angewendet"
 nav:

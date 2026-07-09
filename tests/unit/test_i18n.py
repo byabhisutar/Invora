@@ -39,3 +39,14 @@ def test_legal_pages_exist_in_both_languages(client):
 def test_lang_cookie_set(client):
     r = client.get("/de/")
     assert r.cookies.get("lang") == "de"
+
+
+def test_results_meta_labels_are_localized(client, corpus_ubl_invoice_path):
+    # Both meta labels must come from the locale files, not hardcoded English.
+    assert translate("de", "results.zugferd_profile_label") == "ZUGFeRD-Profil:"
+    assert translate("en", "results.zugferd_profile_label") == "ZUGFeRD profile:"
+    r = client.post("/validate", data={
+        "xml_text": corpus_ubl_invoice_path.read_text(), "lang": "de", "xrechnung": "auto",
+    })
+    assert translate("de", "results.syntax_label") in r.text
+    assert "ZUGFeRD profile:" not in r.text   # English label must not leak into /de/ results

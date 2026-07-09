@@ -6,8 +6,8 @@
     {% else %}! {{ t("results.error") }}{% endif %}
   </h2>
   <p class="meta">
-    {% if result.meta.syntax %}Syntax: {{ result.meta.syntax.value }} ·{% endif %}
-    {% if result.meta.zugferd_profile %}ZUGFeRD profile: {{ result.meta.zugferd_profile }} ·{% endif %}
+    {% if result.meta.syntax %}{{ t("results.syntax_label") }} {{ result.meta.syntax.value }} ·{% endif %}
+    {% if result.meta.zugferd_profile %}{{ t("results.zugferd_profile_label") }} {{ result.meta.zugferd_profile }} ·{% endif %}
     {{ t("results.rules_applied") if result.meta.xrechnung else t("results.rules_not_applied") }}
   </p>
   {# fatal first, then warnings — spec requires severity grouping #}
