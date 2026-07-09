@@ -36,6 +36,19 @@ def test_legal_pages_exist_in_both_languages(client):
         assert client.get(path).status_code == 200
 
 
+def test_privacy_page_discloses_full_waitlist_data_inventory(client):
+    """The waitlist schema persists email, locale, source, and consent_at
+    (see web/waitlist.py). The privacy page must disclose all four, not
+    just email + timestamp -- otherwise it misstates what is stored."""
+    en = client.get("/privacy").text
+    assert "interface language" in en
+    assert "signed up from" in en
+
+    de = client.get("/de/privacy").text
+    assert "Benutzeroberfläche" in de
+    assert "Bereich der Seite" in de
+
+
 def test_lang_cookie_set(client):
     r = client.get("/de/")
     assert r.cookies.get("lang") == "de"

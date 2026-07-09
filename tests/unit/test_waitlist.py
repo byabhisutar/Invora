@@ -25,6 +25,52 @@ def test_bad_email_rejected(tmp_path):
         waitlist.add_signup(db, "not-an-email", locale="en", source="footer")
 
 
+def test_overlong_email_rejected(tmp_path):
+    db = tmp_path / "wl.db"
+    waitlist.init_db(db)
+    # 255 chars after the local part -- one over the RFC 5321 254-char bound,
+    # and it still matches the shape regex, so length is the only thing that
+    # can be rejecting it.
+    hostile = ("a" * 245) + "@example.com"
+    assert len(hostile) > 254
+    with pytest.raises(ValueError):
+        waitlist.add_signup(db, hostile, locale="en", source="footer")
+
+
+def test_whitespace_padded_email_stored_stripped(tmp_path):
+    db = tmp_path / "wl.db"
+    waitlist.init_db(db)
+    waitlist.add_signup(db, "   dev@example.de  \t\n", locale="en", source="footer")
+    rows = sqlite3.connect(db).execute("SELECT email FROM signups").fetchall()
+    assert rows[0][0] == "dev@example.de"
+
+
+def test_overlong_garbage_source_stored_as_footer(tmp_path):
+    db = tmp_path / "wl.db"
+    waitlist.init_db(db)
+    waitlist.add_signup(db, "dev@example.de", locale="en", source="<script>alert(1)</script>" * 5)
+    rows = sqlite3.connect(db).execute("SELECT source FROM signups").fetchall()
+    assert rows[0][0] == "footer"
+
+
+def test_valid_result_sources_stored_verbatim(tmp_path):
+    db = tmp_path / "wl.db"
+    waitlist.init_db(db)
+    waitlist.add_signup(db, "a@example.de", locale="en", source="result:invalid:BR-DE-23-a")
+    waitlist.add_signup(db, "b@example.de", locale="en", source="result:error:none")
+    rows = sqlite3.connect(db).execute("SELECT email, source FROM signups ORDER BY email").fetchall()
+    assert rows[0] == ("a@example.de", "result:invalid:BR-DE-23-a")
+    assert rows[1] == ("b@example.de", "result:error:none")
+
+
+def test_hostile_locale_falls_back_to_en(tmp_path):
+    db = tmp_path / "wl.db"
+    waitlist.init_db(db)
+    waitlist.add_signup(db, "dev@example.de", locale="fr-CA; DROP TABLE signups;", source="footer")
+    rows = sqlite3.connect(db).execute("SELECT locale FROM signups").fetchall()
+    assert rows[0][0] == "en"
+
+
 def test_add_signup_stores_only_privacy_safe_columns(tmp_path):
     """Privacy page promises: email, locale, source, consent timestamp only.
     No IP, no user agent, no invoice data -- assert the schema has no room
