@@ -473,7 +473,7 @@ BR-CL-17:
   de:
     title: "Ein ungültiger Umsatzsteuer-Kategoriecode wird verwendet"
     detail: "Umsatzsteuer-Kategoriecodes müssen aus dem von EN 16931 genutzten Teil der Liste UNCL 5305 stammen: S (Regelsteuersatz), Z (Nullsatz), E (steuerbefreit), AE (Umkehr der Steuerschuld), K (innergemeinschaftlich), G (Ausfuhr), O (nicht steuerbar), L/M (Kanarische Inseln/Ceuta-Melilla), B (Split Payment, Italien). Andere Werte sind unzulässig."
-    fix: "Den Kategoriecode durch den korrekten UNCL-5305-Wert ersetzen. UBL: cac:TaxCategory/cbc:ID (in der Umsatzsteueraufschlüsselung und bei Nachlässen/Zuschlägen auf Dokumentebene). CII: ram:CategoryCode in ram:CategoryTradeTax (Nachlässe/Zuschläge). Kategoriecodes auf Positionsebene prüft die Schwesterregel BR-CL-18."
+    fix: "Den Kategoriecode durch den korrekten UNCL-5305-Wert ersetzen. UBL: cac:TaxCategory/cbc:ID (in der Umsatzsteuer-Aufschlüsselung und bei Nachlässen/Zuschlägen auf Dokumentebene). CII: ram:CategoryCode in ram:CategoryTradeTax (Nachlässe/Zuschläge). Kategoriecodes auf Positionsebene prüft die Schwesterregel BR-CL-18."
 BR-CL-21:
   en:
     title: "An item standard identifier uses an unknown scheme"
