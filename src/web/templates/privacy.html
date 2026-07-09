@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ t("nav.privacy") }} — {{ t("site.title") }}{% endblock %}
+{% block content %}
+<section class="legal">
+{% if lang == "de" %}
+  <h1>Datenschutzerklärung</h1>
+  <p>Diese Seite beschreibt, welche Daten dieser Dienst verarbeitet und welche nicht.</p>
+
+  <h2>Rechnungsprüfung</h2>
+  <p>Hochgeladene oder eingefügte Rechnungen werden ausschließlich im Arbeitsspeicher geprüft.
+     Die Rechnungsdaten werden zu keinem Zeitpunkt auf Festplatte geschrieben, dauerhaft
+     gespeichert oder protokolliert (geloggt) — auch nicht im Fehlerfall. Nach Abschluss der
+     Prüfung und dem Senden der Antwort werden die Daten aus dem Arbeitsspeicher verworfen.</p>
+
+  <h2>Cookies</h2>
+  <p>Dieser Dienst setzt genau ein Cookie: <code>lang</code>, zur Speicherung Ihrer
+     Sprachpräferenz (Englisch oder Deutsch). Es werden keine Tracking-, Marketing- oder
+     Analyse-Cookies gesetzt.</p>
+
+  <h2>Analyse und Tracking</h2>
+  <p>Es wird keine Web-Analyse (z. B. Google Analytics) und kein Tracking eingesetzt.</p>
+
+  <h2>Warteliste</h2>
+  <p>Wenn Sie sich für die Warteliste der geplanten API eintragen, speichern wir Ihre
+     E-Mail-Adresse und den Zeitpunkt Ihrer Zustimmung (Consent-Zeitstempel), bis Sie die
+     Löschung verlangen. Diese Daten werden ausschließlich zur Benachrichtigung über den
+     API-Start verwendet und nicht an Dritte weitergegeben.</p>
+
+  <h2>Kontakt</h2>
+  <p>Fragen zum Datenschutz richten Sie bitte an
+     <a href="mailto:abhishek.arun.sutar@gmail.com">abhishek.arun.sutar@gmail.com</a>.</p>
+{% else %}
+  <h1>Privacy Policy</h1>
+  <p>This page describes what data this service processes, and what it does not.</p>
+
+  <h2>Invoice validation</h2>
+  <p>Uploaded or pasted invoices are validated entirely in memory. Invoice data is never
+     written to disk, never persisted, and never logged — including on error. Once the
+     validation result has been sent back to you, the data is discarded from memory.</p>
+
+  <h2>Cookies</h2>
+  <p>This service sets exactly one cookie: <code>lang</code>, to remember your language
+     preference (English or German). No tracking, marketing, or analytics cookies are set.</p>
+
+  <h2>Analytics and tracking</h2>
+  <p>No web analytics (e.g. Google Analytics) and no tracking are used.</p>
+
+  <h2>Waitlist</h2>
+  <p>If you join the waitlist for the planned API, we store your email address and the
+     timestamp of your consent until you request deletion. This data is used solely to
+     notify you when the API launches, and is never shared with third parties.</p>
+
+  <h2>Contact</h2>
+  <p>For privacy questions, contact
+     <a href="mailto:abhishek.arun.sutar@gmail.com">abhishek.arun.sutar@gmail.com</a>.</p>
+{% endif %}
+</section>
+{% endblock %}

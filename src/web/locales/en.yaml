@@ -1,0 +1,31 @@
+site:
+  title: "XRechnung & ZUGFeRD Validator"
+  description: "Free validator for XRechnung XML and ZUGFeRD/Factur-X PDF invoices. Official EN 16931 + KoSIT rules, errors explained in plain language."
+  never_stored: "Invoices are validated in memory and never stored."
+hero:
+  heading: "Validate your XRechnung or ZUGFeRD invoice"
+  sub: "Paste XML or upload a file. Checked against the official EN 16931 and KoSIT XRechnung 3.0.2 rules — errors explained in plain language."
+form:
+  paste_placeholder: "Paste invoice XML here…"
+  or: "— or —"
+  xrechnung_label: "XRechnung rules:"
+  auto: "Auto-detect"
+  force_on: "Force on"
+  en16931_only: "EN 16931 only"
+  validate_button: "Validate"
+results:
+  valid: "Valid"
+  invalid: "Invalid"
+  unsupported: "Profile not mandate-compliant"
+  error: "Could not process this file"
+  errors_word: "error(s)"
+  warnings_word: "warning(s)"
+  fix: "Fix:"
+  official_text: "Official rule text"
+  line: "line"
+  rules_applied: "XRechnung rules applied"
+  rules_not_applied: "XRechnung rules not applied"
+nav:
+  privacy: "Privacy"
+  imprint: "Imprint"
+  switch_lang: "Deutsch"

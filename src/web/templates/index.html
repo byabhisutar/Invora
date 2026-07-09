@@ -1,22 +1,22 @@
 {% extends "base.html" %}
 {% block content %}
 <section class="hero">
-  <h1>Validate your XRechnung or ZUGFeRD invoice</h1>
-  <p>Paste XML or upload a file. Checked against the official EN 16931 and KoSIT XRechnung 3.0.2 rules — errors explained in plain language.</p>
+  <h1>{{ t("hero.heading") }}</h1>
+  <p>{{ t("hero.sub") }}</p>
 </section>
 <form action="/validate" method="post" enctype="multipart/form-data" class="validator-form">
   <input type="hidden" name="lang" value="{{ lang }}">
-  <textarea name="xml_text" rows="10" placeholder="Paste invoice XML here…"></textarea>
-  <p class="or">— or —</p>
+  <textarea name="xml_text" rows="10" placeholder="{{ t('form.paste_placeholder') }}"></textarea>
+  <p class="or">{{ t("form.or") }}</p>
   <input type="file" name="file" accept=".xml,.pdf,application/xml,text/xml,application/pdf">
-  <label>XRechnung rules:
+  <label>{{ t("form.xrechnung_label") }}
     <select name="xrechnung">
-      <option value="auto" selected>Auto-detect</option>
-      <option value="on">Force on</option>
-      <option value="off">EN 16931 only</option>
+      <option value="auto" selected>{{ t("form.auto") }}</option>
+      <option value="on">{{ t("form.force_on") }}</option>
+      <option value="off">{{ t("form.en16931_only") }}</option>
     </select>
   </label>
-  <button type="submit">Validate</button>
+  <button type="submit">{{ t("form.validate_button") }}</button>
 </form>
 {% if result %}{% include "_results.html" %}{% endif %}
 {% endblock %}

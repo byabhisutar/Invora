@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ t("nav.imprint") }} — {{ t("site.title") }}{% endblock %}
+{% block content %}
+<section class="legal">
+{% if lang == "de" %}
+  <h1>Impressum</h1>
+  <p>Angaben gemäß § 5 TMG</p>
+  <p>
+    Abhishek Sutar<br>
+    [POSTAL ADDRESS — owner must add before public launch]
+  </p>
+  <p>Kontakt: <a href="mailto:abhishek.arun.sutar@gmail.com">abhishek.arun.sutar@gmail.com</a></p>
+  <h2>Leistungsbeschreibung</h2>
+  <p>Dieser Dienst bietet eine kostenlose Prüfung von XRechnung-XML- und
+     ZUGFeRD-/Factur-X-PDF-Rechnungen anhand der offiziellen EN-16931- und
+     KoSIT-XRechnung-Regeln.</p>
+{% else %}
+  <h1>Imprint</h1>
+  <p>Information according to § 5 TMG (German Telemedia Act)</p>
+  <p>
+    Abhishek Sutar<br>
+    [POSTAL ADDRESS — owner must add before public launch]
+  </p>
+  <p>Contact: <a href="mailto:abhishek.arun.sutar@gmail.com">abhishek.arun.sutar@gmail.com</a></p>
+  <h2>Service description</h2>
+  <p>This service provides free validation of XRechnung XML and ZUGFeRD/Factur-X PDF
+     invoices against the official EN 16931 and KoSIT XRechnung rules.</p>
+{% endif %}
+</section>
+{% endblock %}

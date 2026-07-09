@@ -194,10 +194,17 @@ async def body_too_large_handler(request: Request, exc: Exception) -> Any:
 
     # Imported lazily (mirrors web.main's lazy `from web.routes import router`)
     # to avoid making module import order matter, and because the body was
-    # rejected before form parsing, so there's no parsed `lang` to honor here.
-    from web.routes import _to_json, _wants_json, templates
+    # rejected before form parsing, so there's no parsed `lang` to honor here
+    # (lang stays hardcoded "en" -- documented deferred minor). Rendering via
+    # the shared `_render` helper (rather than calling `templates.TemplateResponse`
+    # directly, as before Task 12) is what supplies the `t`/hreflang-path
+    # context the i18n-ed templates now require; it also sets the `lang`
+    # cookie on this path, which is harmless (same "language preference
+    # only" cookie every other page sets) and keeps this handler from having
+    # to duplicate _render's context-building by hand.
+    from web.routes import _render, _to_json, _wants_json
 
     result = _size_limit_result()
     if _wants_json(request):
         return JSONResponse(_to_json(result))
-    return templates.TemplateResponse(request, "index.html", {"lang": "en", "result": result})
+    return _render(request, "index.html", "en", result=result)

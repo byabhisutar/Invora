@@ -3,17 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}XRechnung &amp; ZUGFeRD Validator{% endblock %}</title>
-  <meta name="description" content="{% block description %}Free validator for XRechnung XML and ZUGFeRD/Factur-X PDF invoices. Official EN 16931 + KoSIT rules, errors explained in plain language.{% endblock %}">
+  <title>{% block title %}{{ t("site.title") }}{% endblock %}</title>
+  <meta name="description" content="{% block description %}{{ t('site.description') }}{% endblock %}">
   <link rel="stylesheet" href="/static/style.css">
+  <link rel="alternate" hreflang="en" href="{{ en_path }}">
+  <link rel="alternate" hreflang="de" href="{{ de_path }}">
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="/">XRechnung &amp; ZUGFeRD Validator</a>
+    <a class="brand" href="/">{{ t("site.title") }}</a>
+    <nav class="lang-switch"><a href="{{ alt_path }}">{{ t("nav.switch_lang") }}</a></nav>
   </header>
   <main>{% block content %}{% endblock %}</main>
   <footer class="site-footer">
-    <p>Invoices are validated in memory and never stored.</p>
+    <p>{{ t("site.never_stored") }}</p>
+    <nav class="legal-nav">
+      <a href="{{ '/de/privacy' if lang == 'de' else '/privacy' }}">{{ t("nav.privacy") }}</a>
+      <a href="{{ '/de/imprint' if lang == 'de' else '/imprint' }}">{{ t("nav.imprint") }}</a>
+    </nav>
   </footer>
 </body>
 </html>

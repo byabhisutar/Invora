@@ -7,9 +7,20 @@ from fastapi.templating import Jinja2Templates
 
 from einvoice_core.models import ValidationResult
 from einvoice_core.pipeline import DEFAULT_MAX_BYTES, validate
+from web.i18n import SUPPORTED, translate
 
 router = APIRouter()
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
+
+# Page slug -> (english path, german path). Keyed by a page slug (always a
+# code-controlled literal passed by the route handlers below, never derived
+# from user input) rather than the template name, so multiple templates can
+# share language-toggle geometry if the site grows more pages.
+_PAGE_PATHS = {
+    "index": ("/", "/de/"),
+    "privacy": ("/privacy", "/de/privacy"),
+    "imprint": ("/imprint", "/de/imprint"),
+}
 
 
 def _wants_json(request: Request) -> bool:
@@ -25,9 +36,63 @@ def _to_json(result: ValidationResult) -> dict:
     }
 
 
+def _render(
+    request: Request,
+    template: str,
+    lang: str,
+    page: str = "index",
+    status_code: int = 200,
+    **ctx,
+):
+    # `.get(..., _PAGE_PATHS["index"])` rather than `_PAGE_PATHS[page]`: page
+    # is always one of the literals above in this codebase, but the lookup
+    # must never KeyError even if that ever stops being true.
+    en_path, de_path = _PAGE_PATHS.get(page, _PAGE_PATHS["index"])
+    resp = templates.TemplateResponse(
+        request,
+        template,
+        {
+            "lang": lang,
+            "t": lambda key: translate(lang, key),
+            "en_path": en_path,
+            "de_path": de_path,
+            "alt_path": de_path if lang == "en" else en_path,
+            **ctx,
+        },
+        status_code=status_code,
+    )
+    resp.set_cookie("lang", lang, samesite="lax")
+    return resp
+
+
 @router.get("/", response_class=HTMLResponse)
 async def index(request: Request):
-    return templates.TemplateResponse(request, "index.html", {"lang": "en", "result": None})
+    return _render(request, "index.html", "en", result=None)
+
+
+@router.get("/de/", response_class=HTMLResponse)
+async def index_de(request: Request):
+    return _render(request, "index.html", "de", result=None)
+
+
+@router.get("/privacy", response_class=HTMLResponse)
+async def privacy(request: Request):
+    return _render(request, "privacy.html", "en", page="privacy")
+
+
+@router.get("/de/privacy", response_class=HTMLResponse)
+async def privacy_de(request: Request):
+    return _render(request, "privacy.html", "de", page="privacy")
+
+
+@router.get("/imprint", response_class=HTMLResponse)
+async def imprint(request: Request):
+    return _render(request, "imprint.html", "en", page="imprint")
+
+
+@router.get("/de/imprint", response_class=HTMLResponse)
+async def imprint_de(request: Request):
+    return _render(request, "imprint.html", "de", page="imprint")
 
 
 @router.post("/validate")
@@ -48,7 +113,13 @@ async def do_validate(
     if not data:
         data = xml_text.encode("utf-8")
     layer = {"on": True, "off": False}.get(xrechnung)  # "auto" -> None
+    # `lang` is a user-controlled form field. The pipeline's own explanation
+    # lookup already falls back to English internally for an unsupported
+    # value, so it is passed through unchanged below -- but the page chrome
+    # (lang attribute, cookie, t() lookups) must not echo an arbitrary value
+    # back verbatim, so it gets its own validated copy.
+    render_lang = lang if lang in SUPPORTED else "en"
     result = validate(data, lang=lang, xrechnung=layer, max_bytes=DEFAULT_MAX_BYTES)
     if _wants_json(request):
         return JSONResponse(_to_json(result))
-    return templates.TemplateResponse(request, "index.html", {"lang": lang, "result": result})
+    return _render(request, "index.html", render_lang, result=result)

@@ -1,0 +1,31 @@
+site:
+  title: "XRechnung & ZUGFeRD Validator"
+  description: "Kostenloser Validator für XRechnung-XML und ZUGFeRD-/Factur-X-PDF-Rechnungen. Offizielle EN-16931- und KoSIT-Regeln, Fehler verständlich erklärt."
+  never_stored: "Rechnungen werden im Arbeitsspeicher geprüft und niemals gespeichert."
+hero:
+  heading: "XRechnung oder ZUGFeRD-Rechnung prüfen"
+  sub: "XML einfügen oder Datei hochladen. Geprüft gegen die offiziellen EN-16931- und KoSIT-XRechnung-3.0.2-Regeln — Fehler verständlich erklärt."
+form:
+  paste_placeholder: "Rechnungs-XML hier einfügen…"
+  or: "— oder —"
+  xrechnung_label: "XRechnung-Regeln:"
+  auto: "Automatisch erkennen"
+  force_on: "Erzwingen"
+  en16931_only: "Nur EN 16931"
+  validate_button: "Prüfen"
+results:
+  valid: "Gültig"
+  invalid: "Ungültig"
+  unsupported: "Profil nicht mandatskonform"
+  error: "Datei konnte nicht verarbeitet werden"
+  errors_word: "Fehler"
+  warnings_word: "Warnung(en)"
+  fix: "Lösung:"
+  official_text: "Offizieller Regeltext"
+  line: "Zeile"
+  rules_applied: "XRechnung-Regeln angewendet"
+  rules_not_applied: "XRechnung-Regeln nicht angewendet"
+nav:
+  privacy: "Datenschutz"
+  imprint: "Impressum"
+  switch_lang: "English"
