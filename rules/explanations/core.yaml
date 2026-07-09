@@ -450,12 +450,12 @@ BR-DE-21:
 BR-CL-10:
   en:
     title: "An identifier uses an unknown scheme"
-    detail: "Scheme identifiers on party/item identifiers (the schemeID attribute) must come from the ISO 6523 ICD list — e.g. 0088 for GLN or 0204 for the German Leitweg-ID. An unlisted scheme means receivers cannot interpret the identifier."
-    fix: "Replace the schemeID with the correct ISO 6523 code (e.g. schemeID=\"0088\" for a GLN). UBL: the @schemeID attribute on the affected cbc:ID / cbc:CompanyID. CII: the @schemeID on the corresponding ram:ID/ram:GlobalID."
+    detail: "Scheme identifiers on party identifiers (the schemeID attribute) must come from the ISO 6523 ICD list — e.g. 0088 for GLN or 0204 for the German Leitweg-ID. An unlisted scheme means receivers cannot interpret the identifier."
+    fix: "Replace the schemeID with the correct ISO 6523 code (e.g. schemeID=\"0088\" for a GLN). UBL: the @schemeID attribute on cac:PartyIdentification/cbc:ID. CII: the @schemeID on the party's ram:GlobalID."
   de:
     title: "Eine Kennung verwendet ein unbekanntes Schema"
-    detail: "Schema-Kennungen an Partei- und Artikelkennungen (Attribut schemeID) müssen aus der ISO-6523-ICD-Liste stammen — z. B. 0088 für GLN oder 0204 für die deutsche Leitweg-ID. Ein nicht gelistetes Schema macht die Kennung für Empfänger nicht interpretierbar."
-    fix: "Das schemeID-Attribut durch den korrekten ISO-6523-Code ersetzen (z. B. schemeID=\"0088\" für eine GLN). UBL: das @schemeID am betroffenen cbc:ID / cbc:CompanyID. CII: das @schemeID am entsprechenden ram:ID/ram:GlobalID."
+    detail: "Schema-Kennungen an Parteikennungen (Attribut schemeID) müssen aus der ISO-6523-ICD-Liste stammen — z. B. 0088 für GLN oder 0204 für die deutsche Leitweg-ID. Ein nicht gelistetes Schema macht die Kennung für Empfänger nicht interpretierbar."
+    fix: "Das schemeID-Attribut durch den korrekten ISO-6523-Code ersetzen (z. B. schemeID=\"0088\" für eine GLN). UBL: das @schemeID an cac:PartyIdentification/cbc:ID. CII: das @schemeID an der ram:GlobalID der Partei."
 BR-CL-13:
   en:
     title: "An item classification uses an unknown code list"
@@ -468,12 +468,12 @@ BR-CL-13:
 BR-CL-17:
   en:
     title: "An invalid VAT category code is used"
-    detail: "VAT category codes must come from the UNCL 5305 list used by EN 16931: S (standard), Z (zero rated), E (exempt), AE (reverse charge), K (intra-community), G (export), O (not subject to VAT), L/M (Canary Islands/Ceuta-Melilla). Any other value fails."
-    fix: "Replace the category code with the correct UNCL 5305 value. UBL: cac:TaxCategory/cbc:ID and cac:ClassifiedTaxCategory/cbc:ID. CII: ram:CategoryCode in ram:ApplicableTradeTax."
+    detail: "VAT category codes must come from the UNCL 5305 subset used by EN 16931: S (standard), Z (zero rated), E (exempt), AE (reverse charge), K (intra-community), G (export), O (not subject to VAT), L/M (Canary Islands/Ceuta-Melilla), B (split payment, Italy). Any other value fails."
+    fix: "Replace the category code with the correct UNCL 5305 value. UBL: cac:TaxCategory/cbc:ID (in the VAT breakdown and in document-level allowances/charges). CII: ram:CategoryCode in ram:CategoryTradeTax (allowances/charges). Line-level category codes are checked by the sibling rule BR-CL-18."
   de:
     title: "Ein ungültiger Umsatzsteuer-Kategoriecode wird verwendet"
-    detail: "Umsatzsteuer-Kategoriecodes müssen aus der von EN 16931 genutzten Liste UNCL 5305 stammen: S (Regelsteuersatz), Z (Nullsatz), E (steuerbefreit), AE (Umkehr der Steuerschuld), K (innergemeinschaftlich), G (Ausfuhr), O (nicht steuerbar), L/M (Kanarische Inseln/Ceuta-Melilla). Andere Werte sind unzulässig."
-    fix: "Den Kategoriecode durch den korrekten UNCL-5305-Wert ersetzen. UBL: cac:TaxCategory/cbc:ID und cac:ClassifiedTaxCategory/cbc:ID. CII: ram:CategoryCode in ram:ApplicableTradeTax."
+    detail: "Umsatzsteuer-Kategoriecodes müssen aus dem von EN 16931 genutzten Teil der Liste UNCL 5305 stammen: S (Regelsteuersatz), Z (Nullsatz), E (steuerbefreit), AE (Umkehr der Steuerschuld), K (innergemeinschaftlich), G (Ausfuhr), O (nicht steuerbar), L/M (Kanarische Inseln/Ceuta-Melilla), B (Split Payment, Italien). Andere Werte sind unzulässig."
+    fix: "Den Kategoriecode durch den korrekten UNCL-5305-Wert ersetzen. UBL: cac:TaxCategory/cbc:ID (in der Umsatzsteueraufschlüsselung und bei Nachlässen/Zuschlägen auf Dokumentebene). CII: ram:CategoryCode in ram:CategoryTradeTax (Nachlässe/Zuschläge). Kategoriecodes auf Positionsebene prüft die Schwesterregel BR-CL-18."
 BR-CL-21:
   en:
     title: "An item standard identifier uses an unknown scheme"
