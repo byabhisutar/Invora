@@ -1,6 +1,6 @@
 """Request-size limits, enforced entirely in memory.
 
-Two coordinated protections keep uploaded invoice bytes off disk and keep
+Three coordinated protections keep uploaded invoice bytes off disk and keep
 memory use bounded, without ever surfacing a bare HTTP error to the caller
 (the explanation IS the product -- even a too-large upload gets the same
 explained result the /validate route would produce):
@@ -17,6 +17,18 @@ explained result the /validate route would produce):
     threshold above ``BODY_CAP`` means that rollover can never be reached --
     invoice bytes stay in RAM for the lifetime of the request, matching the
     "never touch disk" privacy constraint.
+  * ``Request._get_form`` is wrapped to raise ``max_part_size`` (a SEPARATE
+    Starlette limit from ``spool_max_size`` above, default likewise 1 MiB)
+    to ``BODY_CAP``. Unlike ``spool_max_size`` -- which only affects *when*
+    a file part rolls over to disk -- ``max_part_size`` applies to every
+    part, including non-file *fields*, and a part that exceeds it raises
+    ``MultiPartException`` (surfaced by FastAPI as a bare 400) rather than
+    an explained result. Browser form posts are multipart, so the
+    /validate route's pasted-XML ``xml_text`` textarea is itself a
+    non-file part; real XRechnung XML with base64-embedded attachments
+    routinely exceeds 1 MiB. See ``_get_form_with_body_cap`` below for why
+    this must be done by wrapping the method rather than mutating a class
+    attribute.
 """
 
 from __future__ import annotations
@@ -43,6 +55,48 @@ BODY_CAP = DEFAULT_MAX_BYTES + 256 * 1024
 # guarantees request bodies are <= BODY_CAP, so a spool threshold comfortably
 # above BODY_CAP is never reached -- rollover-to-disk becomes unreachable.
 MultiPartParser.spool_max_size = BODY_CAP + 64 * 1024
+
+# max_part_size can't be raised the same way spool_max_size was above: it is
+# also a MultiPartParser class attribute (and FormParser's), but
+# MultiPartParser.__init__ unconditionally does `self.max_part_size =
+# max_part_size` from its own parameter (default 1024 * 1024), which shadows
+# the class attribute on every instance regardless of what the class
+# attribute is set to. And that parameter is never exposed by FastAPI: its
+# request handler calls `await request.form()` bare (fastapi/routing.py),
+# with no per-route or app-level knob to raise it. So the only place left to
+# intervene is Starlette's own default -- `Request._get_form`, the sole
+# caller of `MultiPartParser`/`FormParser`, which defaults `max_part_size` to
+# 1 MiB and passes it straight through.
+_original_get_form = Request._get_form
+
+
+async def _get_form_with_body_cap(
+    self: Request,
+    *,
+    max_files: int | float = 1000,
+    max_fields: int | float = 1000,
+    max_part_size: int = 1024 * 1024,
+) -> Any:
+    """Delegate to Starlette's real ``_get_form``, raising ``max_part_size``
+    to ``BODY_CAP``.
+
+    ``BodySizeCapMiddleware`` already bounds the *entire* request body at
+    ``BODY_CAP``, so no single part can ever exceed ``BODY_CAP`` either --
+    the 1 MiB default sub-limit is strictly tighter than that and adds
+    nothing but a bare, unexplained 400 for legitimate multipart pastes/
+    uploads between 1 MiB and ``BODY_CAP``. ``max()`` only ever widens the
+    limit actually used, so an explicit caller that deliberately asked for
+    something bigger than ``BODY_CAP`` still gets what it asked for.
+    """
+    return await _original_get_form(
+        self,
+        max_files=max_files,
+        max_fields=max_fields,
+        max_part_size=max(max_part_size, BODY_CAP),
+    )
+
+
+Request._get_form = _get_form_with_body_cap  # type: ignore[method-assign]
 
 
 class BodyTooLarge(Exception):

@@ -101,6 +101,44 @@ def test_unnamed_file_part_with_bytes_is_validated(client, corpus_ubl_invoice_pa
     assert r.json()["verdict"] == "valid"     # the upload's bytes were validated, not discarded
 
 
+def test_pasted_invoice_over_1mib_multipart_part_is_validated(client, corpus_ubl_invoice_path):
+    """Starlette's multipart parser enforces a SEPARATE 1 MiB max_part_size
+    limit on non-file parts (independent of spool_max_size, which only
+    governs file parts -- see Finding 1's test above). Real browsers submit
+    the /validate form as multipart, so the pasted-XML `xml_text` textarea
+    is itself a non-file part. Real XRechnung XML with base64-embedded
+    attachments routinely exceeds 1 MiB, so a paste between 1 MiB and our
+    10 MiB product cap must still get an explained validation result, not
+    Starlette's bare 400 "Part exceeded maximum size of 1024KB." (httpx's
+    `data=` posts go out as urlencoded, not multipart, which is why no
+    existing test using `data=` catches this -- this test builds a raw
+    multipart body, as the tests above do, to actually exercise it)."""
+    xml = corpus_ubl_invoice_path.read_bytes()
+    first_newline = xml.index(b"\n")
+    padding = b"<!-- " + b"x" * 1_200_000 + b" -->\n"
+    padded_xml = xml[: first_newline + 1] + padding + xml[first_newline + 1 :]
+    assert len(padded_xml) > 1024 * 1024  # must exceed max_part_size's default, not just parse
+
+    boundary = "testboundary456"
+    body = (
+        f'--{boundary}\r\nContent-Disposition: form-data; name="xml_text"\r\n\r\n'.encode()
+        + padded_xml
+        + f'\r\n--{boundary}\r\nContent-Disposition: form-data; name="lang"\r\n\r\nen'
+        f'\r\n--{boundary}\r\nContent-Disposition: form-data; name="xrechnung"\r\n\r\nauto'
+        f'\r\n--{boundary}--\r\n'.encode()
+    )
+    r = client.post(
+        "/validate",
+        content=body,
+        headers={
+            "Content-Type": f"multipart/form-data; boundary={boundary}",
+            "Accept": "application/json",
+        },
+    )
+    assert r.status_code == 200
+    assert r.json()["verdict"] in ("valid", "invalid")  # a real result, not a bare 400
+
+
 def test_accept_header_is_case_insensitive(client):
     r = client.post("/validate", data={"xml_text": "garbage", "lang": "en", "xrechnung": "auto"},
                     headers={"Accept": "Application/JSON"})
