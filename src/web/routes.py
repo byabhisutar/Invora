@@ -13,7 +13,7 @@ templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
 
 
 def _wants_json(request: Request) -> bool:
-    return "application/json" in request.headers.get("accept", "")
+    return "application/json" in request.headers.get("accept", "").lower()
 
 
 def _to_json(result: ValidationResult) -> dict:
@@ -40,10 +40,12 @@ async def do_validate(
 ):
     # Real browsers submit an empty `file` part even when the user only
     # pasted XML into the textarea. Read the upload if present, but fall
-    # back to the pasted text whenever the upload is empty (no bytes, or
-    # no filename) rather than validating an empty upload as UNKNOWN-FORMAT.
+    # back to the pasted text only when the upload carried no bytes at all.
+    # RFC 7578 permits filename="" on a part that still has real content, so
+    # keying the fallback on filename (rather than on the bytes themselves)
+    # would silently discard a genuine, merely unnamed, upload.
     data = await file.read() if file is not None else b""
-    if not data or not (file and file.filename):
+    if not data:
         data = xml_text.encode("utf-8")
     layer = {"on": True, "off": False}.get(xrechnung)  # "auto" -> None
     result = validate(data, lang=lang, xrechnung=layer, max_bytes=DEFAULT_MAX_BYTES)
