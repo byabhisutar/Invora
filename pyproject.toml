@@ -28,3 +28,11 @@ packages = ["src/einvoice_core", "src/web"]
 testpaths = ["tests"]
 markers = ["conformance: slow CI-only cross-check against the official KoSIT Java validator"]
 addopts = "-m 'not conformance'"
+filterwarnings = [
+    # Starlette >=1.3 deprecates using `httpx` with starlette.testclient in
+    # favor of `httpx2` (the successor package, pydantic/httpx2, by the httpx
+    # author). Installing new packages needs explicit maintainer approval in
+    # this environment, so the warning is silenced narrowly until then.
+    # TODO(abhishek): `uv add --dev httpx2` (drop `httpx`), then delete this.
+    "ignore:Using `httpx` with `starlette.testclient` is deprecated:starlette.exceptions.StarletteDeprecationWarning",
+]

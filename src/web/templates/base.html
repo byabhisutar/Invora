@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}XRechnung &amp; ZUGFeRD Validator{% endblock %}</title>
+  <meta name="description" content="{% block description %}Free validator for XRechnung XML and ZUGFeRD/Factur-X PDF invoices. Official EN 16931 + KoSIT rules, errors explained in plain language.{% endblock %}">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">XRechnung &amp; ZUGFeRD Validator</a>
+  </header>
+  <main>{% block content %}{% endblock %}</main>
+  <footer class="site-footer">
+    <p>Invoices are validated in memory and never stored.</p>
+  </footer>
+</body>
+</html>

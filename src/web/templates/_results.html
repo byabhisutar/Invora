@@ -1,0 +1,29 @@
+<section class="results verdict-{{ result.verdict.value }}">
+  <h2>
+    {% if result.verdict.value == "valid" %}✓ Valid
+    {% elif result.verdict.value == "invalid" %}✗ Invalid — {{ result.fatal_count }} error(s), {{ result.warning_count }} warning(s)
+    {% elif result.verdict.value == "unsupported_profile" %}△ Profile not mandate-compliant
+    {% else %}! Could not process this file{% endif %}
+  </h2>
+  <p class="meta">
+    {% if result.meta.syntax %}Syntax: {{ result.meta.syntax.value }} ·{% endif %}
+    {% if result.meta.zugferd_profile %}ZUGFeRD profile: {{ result.meta.zugferd_profile }} ·{% endif %}
+    XRechnung rules: {{ "applied" if result.meta.xrechnung else "not applied" }}
+  </p>
+  {# fatal first, then warnings — spec requires severity grouping #}
+  {% for f in result.findings | sort(attribute="severity.value") %}
+  <article class="finding {{ f.severity.value }}">
+    <h3><code>{{ f.rule_id }}</code>
+      {% if f.explanation %}{{ f.explanation.title }}{% endif %}
+      {% if f.line %}<span class="line">line {{ f.line }}</span>{% endif %}
+    </h3>
+    {% if f.explanation %}
+      <p>{{ f.explanation.detail }}</p>
+      <p class="fix"><strong>Fix:</strong> {{ f.explanation.fix }}</p>
+      <details><summary>Official rule text</summary><p>{{ f.message }}</p></details>
+    {% else %}
+      <p>{{ f.message }}</p>
+    {% endif %}
+  </article>
+  {% endfor %}
+</section>
