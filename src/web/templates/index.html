@@ -19,4 +19,6 @@
   <button type="submit">{{ t("form.validate_button") }}</button>
 </form>
 {% if result %}{% include "_results.html" %}{% endif %}
+{% set waitlist_source = "footer" %}
+{% include "_waitlist.html" %}
 {% endblock %}

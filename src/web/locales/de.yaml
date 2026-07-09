@@ -31,3 +31,11 @@ nav:
   privacy: "Datenschutz"
   imprint: "Impressum"
   switch_lang: "English"
+waitlist:
+  heading: "Konforme Rechnungen automatisch erzeugen?"
+  pitch: "Wir bauen eine API, die Ihre Rechnungsdaten in gültige XRechnung & ZUGFeRD umwandelt. Tragen Sie sich ein."
+  consent: "Ich bin einverstanden, zur E-Rechnungs-API kontaktiert zu werden."
+  join: "Eintragen"
+  joined: "Danke — Sie stehen auf der Liste!"
+  consent_required: "Bitte Einwilligung ankreuzen."
+  bad_email: "Das sieht nicht nach einer E-Mail-Adresse aus."

@@ -2,9 +2,10 @@ from dataclasses import asdict
 from pathlib import Path
 
 from fastapi import APIRouter, Form, Request, UploadFile
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
+import web.waitlist as waitlist
 from einvoice_core.models import ValidationResult
 from einvoice_core.pipeline import DEFAULT_MAX_BYTES, validate
 from web.i18n import SUPPORTED, translate
@@ -123,3 +124,37 @@ async def do_validate(
     if _wants_json(request):
         return JSONResponse(_to_json(result))
     return _render(request, "index.html", render_lang, result=result)
+
+
+@router.post("/waitlist")
+async def join_waitlist(
+    request: Request,
+    email: str = Form(...),
+    consent: str = Form(""),
+    lang: str = Form("en"),
+    source: str = Form("footer"),
+):
+    # `lang` is user-controlled; the redirect target below must never be
+    # derived from the raw value (open-redirect guard) -- only these two
+    # literal targets are ever valid, and the sanitized copy is also what
+    # gets rendered/stored, never the raw one.
+    render_lang = lang if lang in SUPPORTED else "en"
+    if consent != "on":
+        return _render(
+            request, "index.html", render_lang, result=None,
+            waitlist_error=translate(render_lang, "waitlist.consent_required"),
+            status_code=422,
+        )
+    try:
+        # Read `waitlist.DB_PATH` here (module attribute, at call time) rather
+        # than capturing it as a default argument, so tests can monkeypatch
+        # it per-test.
+        waitlist.add_signup(waitlist.DB_PATH, email, locale=render_lang, source=source)
+    except ValueError:
+        return _render(
+            request, "index.html", render_lang, result=None,
+            waitlist_error=translate(render_lang, "waitlist.bad_email"),
+            status_code=422,
+        )
+    home = "/de/" if render_lang == "de" else "/"
+    return RedirectResponse(url=f"{home}?joined=1", status_code=303)

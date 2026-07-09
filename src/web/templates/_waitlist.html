@@ -1,0 +1,13 @@
+<aside class="waitlist">
+  <h3>{{ t("waitlist.heading") }}</h3>
+  <p>{{ t("waitlist.pitch") }}</p>
+  {% if request.query_params.get("joined") %}<p class="ok">{{ t("waitlist.joined") }}</p>{% endif %}
+  {% if waitlist_error %}<p class="err">{{ waitlist_error }}</p>{% endif %}
+  <form action="/waitlist" method="post">
+    <input type="hidden" name="lang" value="{{ lang }}">
+    <input type="hidden" name="source" value="{{ waitlist_source | default('footer') }}">
+    <input type="email" name="email" required placeholder="you@company.com">
+    <label><input type="checkbox" name="consent"> {{ t("waitlist.consent") }}</label>
+    <button type="submit">{{ t("waitlist.join") }}</button>
+  </form>
+</aside>

@@ -31,3 +31,11 @@ nav:
   privacy: "Privacy"
   imprint: "Imprint"
   switch_lang: "Deutsch"
+waitlist:
+  heading: "Need to generate compliant invoices?"
+  pitch: "We're building an API that turns your invoice data into valid XRechnung & ZUGFeRD. Join the waitlist."
+  consent: "I agree to be contacted about the e-invoicing API."
+  join: "Join waitlist"
+  joined: "Thanks — you're on the list!"
+  consent_required: "Please tick the consent box."
+  bad_email: "That doesn't look like an email address."

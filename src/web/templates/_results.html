@@ -27,3 +27,5 @@
   </article>
   {% endfor %}
 </section>
+{% set waitlist_source = "result:" ~ result.verdict.value ~ ":" ~ (result.findings[0].rule_id if result.findings else "none") %}
+{% include "_waitlist.html" %}
